@@ -1,10 +1,21 @@
 # 灯塔沙盘 · Beacon Studio
 
-[打开聚落图鉴](https://krivelively.github.io/Beacon-Studio/)　·　[进入三维工作台](https://krivelively.github.io/Beacon-Studio/studio.html)
+[打开建筑图鉴](https://krivelively.github.io/Beacon-Studio/)　·　[进入三维工作台](https://krivelively.github.io/Beacon-Studio/studio.html)
 
 [查看四城街景](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=10#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
 
-浏览高山、河谷和盆地三种地形的村庄、部落和城镇，切换鸟瞰、庄园和地标机位。图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+## 按建筑类型浏览
+
+| 图鉴 | 收录内容 |
+|---|---|
+| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 云脊要塞、银桥谷城、镜湖盆城、银冠城，共 330 栋 |
+| [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
+| [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
+| [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 海风铜钟、白石瞭望庄园和 16 种民居，可切换外观、檐下、背面 |
+
+前三类各有四张聚落地图和三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
+
+图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
 
 ## 四城的货物从哪里来
 
@@ -18,9 +29,11 @@
 
 [室内图鉴](https://krivelively.github.io/Beacon-Studio/?inside=0#rooms)　·　[紫晶讲堂](https://krivelively.github.io/Beacon-Studio/?inside=1#rooms)　·　[四楼星仪室](https://krivelively.github.io/Beacon-Studio/studio.html?study=V3&room=V3-02-0&level=3&time=gold)
 
-图鉴收录 16 处室内实景。点「改造前」和「现在」可同机位对照。点「走进这间屋」进入三维沙盘。地标导航里的「室内导览」可以按栋号和楼层切换，在「换视角」里依次查看正面、斜侧和回望视角。
+图鉴收录 28 组室内实景，按城镇、村落和部落分别展示。点「改造前」和「现在」可同机位对照。点「走进这间屋」进入三维沙盘。地标导航里的「室内导览」可以按栋号和楼层切换，在「换视角」里依次查看正面、斜侧和回望视角。
 
-本轮覆盖银杉河谷 90 栋，三境 336 栋民居和 75 栋公共建筑。共 501 栋、1,024 个楼层，含 32 处挑空回廊和 523 段层间木梯。三境的九座庄园、城墙、田地和独立房型样本沿用原设计。布置按用途和开间复用构件，床铺、陶罐和光照使用网页近似效果，柜台和货物未绑定交易逻辑。
+[雪峰大炉厅](https://krivelively.github.io/Beacon-Studio/?inside=16#rooms)　·　[金秤与契据廊](https://krivelively.github.io/Beacon-Studio/?inside=17#rooms)　·　[双河舆图厅](https://krivelively.github.io/Beacon-Studio/?inside=20#rooms)　·　[湖畔寝宫](https://krivelively.github.io/Beacon-Studio/?inside=27#rooms)
+
+银杉河谷 90 栋、三境 336 栋民居、75 栋公共建筑和 9 座庄园主楼，共 510 栋、1,045 层，含 35 处挑空回廊和 535 段层间木梯。三境的主楼以 -M 编号，侧塔、附房、城墙、田地和独立房型样本沿用原设计。布置按用途和开间复用构件，床铺、陶罐和光照使用网页近似效果，柜台和货物未绑定交易逻辑。
 
 ## 从城门到市集
 

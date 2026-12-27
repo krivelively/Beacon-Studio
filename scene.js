@@ -224,8 +224,10 @@ export function interior(h,level=0,angle=0){
   eye=point(.55,2.63,-b+(level?2.02:tall?4.25:2.68));target=point(.24,tall?3.3:2.3,b-1)
   if(loft){eye=point(2.32,2.68,-2.35);target=point(-.8,-1.12,2.2)}
  }
+ const pose=h.views?.[level]?.[angle]
+ if(pose){eye=point(...pose.slice(0,3));target=point(...pose.slice(3,6))}
  indoors=true
- camera.fov=(tall?83:72)+(camera.aspect<1?15:0);camera.updateProjectionMatrix()
+ camera.fov=(pose?.[6]??(tall?83:72))+(camera.aspect<1?15:0);camera.updateProjectionMatrix()
  scene.fog.near=41;scene.fog.far=100;localSun=target.clone()
  ctl.target.copy(target);camera.position.copy(eye);ctl.update();light();invalidate()
 }
@@ -307,6 +309,16 @@ export function grid(show){
 
 
 export function portrait(item,pose='front'){
+ if(item.file){
+  const close=pose==='eaves',rear=pose==='rear'
+  const scale=Math.max(1,.94/camera.aspect)*(close?1:rear?1.16:1.1)
+  ctl.target.set(...(close?[0,16,8]:[0,24,2]))
+  const dir=close?vec(-19,-9,26):rear?vec(42,21,-75):vec(-34,11,77)
+  camera.position.copy(ctl.target).addScaledVector(dir,scale)
+  camera.fov=close?54:46;camera.updateProjectionMatrix()
+  scene.fog.near=dir.length()*scale+34;scene.fog.far=scene.fog.near+150
+  ctl.update();invalidate();return
+ }
  if(pose!=='front'){
   const s=item.side,rot=item.rot*Math.PI/2,h=item.levels*5+1
   const at=(x,y,z)=>vec(.5+x*Math.cos(rot)-z*Math.sin(rot),y,.5+x*Math.sin(rot)+z*Math.cos(rot))

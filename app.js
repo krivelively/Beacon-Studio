@@ -1,4 +1,5 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import {categories,categoryOf,landmarks} from './catalogue.js'
 import rooms from './rooms.js'
 import roomSet from './chambers.js'
 import routes from './ways.js'
@@ -133,10 +134,9 @@ function inspectRoof(view){
  window.history.replaceState(null,'',u)
  each('[data-view]',a=>a.classList.toggle('active',a.dataset.view===(view==='front'?'perspective':'detail')))
 }
-async function showModel(item){
- const view=new URL(location).searchParams.get('pose')
- const text=await (await get('./home-'+item.type+'.txt')).text()
- plan(text,item.name,'')
+async function showModel(item,view='front'){
+ const text=item.file?await planText(item.file):await (await get('./home-'+item.type+'.txt')).text()
+ plan(text,item.name,item.file||'')
  modelItem=item
  const selector=$('#district')
  selector.hidden=false
@@ -146,8 +146,10 @@ async function showModel(item){
  const u=new URL(location);u.searchParams.set('model',item.type);window.history.replaceState(null,'',u)
  document.title=item.name+' · 灯塔沙盘'
 }
+async function planText(f){return await readPlan(f)}
 async function load(f){
- try{let text=await readPlan(f);plan(text,label(f),f)}
+ const item=landmarks.find(x=>x.file===f)
+ try{if(item)await showModel(item);else plan(await planText(f),label(f),f)}
  catch(e){toast(e.message,5000);if(!S.world.size)throw e}
 }
 function serialize(){return [...S.world.values()].map(b=>[b.x,b.y,b.z,b.id].join(' ')).join('\n')+'\n'}
@@ -158,15 +160,39 @@ async function checkpoint(){
 function maySwitch(){return !history.length||confirm('切换将清除本次修改。已导出需要保存的蓝图吗？')}
 async function projects(){
  const list=(await planList()).filter(f=>!/^3[123] /.test(f))
- if(!show('projects','建筑蓝图','<button class="wide" id="import">'+ico('folder-open')+'导入本地 .plan</button><button class="wide" id="stash">'+ico('save')+'保存当前草稿 · Ctrl S</button><button class="wide" id="recall">'+ico('history')+'恢复草稿 · '+esc(saved()?.title||'暂无')+'</button><button class="wide" id="empty">'+ico('plus')+'新建空白地台</button><button class="wide" id="refresh">'+ico('refresh-cw')+'重载当前蓝图</button><hr>'+list.map((f,i)=>'<button class="wide '+(source===f?'active':'')+'" data-file="'+i+'">'+ico(source===f?'check':'box')+esc(label(f))+'</button>').join('')))return
- each('[data-file]',b=>b.onclick=()=>{if(maySwitch())load(list[b.dataset.file])})
+ const sections=categories.map(c=>({...c,items:[]}))
+ const custom=[]
+ for(const file of list){
+  const record=studies.find(item=>item.file===file)||landmarks.find(item=>item.file===file)
+  const section=sections.find(c=>c.id===categoryOf(record)?.id)
+  ;(section?.items||custom).push({file,name:label(file),sample:record?.k!=null})
+ }
+ for(const group of sections)group.items.sort((a,b)=>Number(a.sample)-Number(b.sample))
+ sections[3].items.push(...homes)
+ if(custom.length)sections.push({id:'other',label:'其他',items:custom})
+ const options=sections.map(c=>'<option value="'+c.id+'">'+c.label+' · '+c.items.length+'</option>').join('')
+ if(!show('projects','建筑蓝图','<select id="projectGroup" aria-label="蓝图分类">'+options+'</select><div id="projectList"></div><hr><button class="wide" id="import">'+ico('folder-open')+'导入本地 .plan</button><button class="wide" id="stash">'+ico('save')+'保存当前草稿 · Ctrl S</button><button class="wide" id="recall">'+ico('history')+'恢复草稿 · '+esc(saved()?.title||'暂无')+'</button><button class="wide" id="empty">'+ico('plus')+'新建空白地台</button><button class="wide" id="refresh">'+ico('refresh-cw')+'重载当前蓝图</button>'))return
+ const group=$('#projectGroup')
+ const chosen=item=>modelItem?item.type===modelItem.type||item.file&&item.file===modelItem.file:item.file&&source===item.file
+ group.value=sections.find(c=>c.items.some(chosen))?.id||sections[0].id
+ group.onchange=()=>{
+  const entries=sections.find(c=>c.id===group.value).items
+  $('#projectList').innerHTML=entries.map((item,i)=>'<button class="wide '+(chosen(item)?'active':'')+'" data-file="'+i+'">'+ico(chosen(item)?'check':'box')+esc(item.name)+(item.sample?'<small>风格小样</small>':'')+'</button>').join('')
+  each('[data-file]',b=>b.onclick=async()=>{
+   if(!maySwitch())return
+   const item=entries[b.dataset.file]
+   try{if(item.file)await load(item.file);else await showModel(item)}catch(e){toast(e.message,5000)}
+  })
+  icons()
+ }
+ group.onchange()
  $('#stash').onclick=()=>{checkpoint();close()}
  $('#recall').disabled=!saved()
  $('#recall').onclick=async()=>{let d=saved();if(d&&maySwitch())try{plan(await unpack(d),d.title,'')}catch(e){toast('草稿加载失败 · '+e.message)}}
  $('#import').onclick=()=>$('#file').click()
  $('#empty').onclick=()=>{if(maySwitch())plan(Array.from({length:625},(_,n)=>(n%25-12)+' 0 '+(Math.floor(n/25)-12)+' minecraft:grass_block').join('\n'),'新建地台','')}
- $('#refresh').disabled=!source
- $('#refresh').onclick=()=>{if(maySwitch())load(source)}
+ $('#refresh').disabled=!source&&!modelItem
+ $('#refresh').onclick=()=>{if(maySwitch())modelItem?showModel(modelItem,$('#district').value):load(source)}
 }
 function range(id,label,min,max,val,unit,fn){
  let box=document.createElement('div')
@@ -289,14 +315,15 @@ function wire(){
  }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
-  if(modelItem){location.href='./?homes='+$('#district').value+'#housing';return}
+  if(modelItem){location.href='./?category=building&homes='+$('#district').value+'#model-'+modelItem.type;return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  if(!$('#roomBar').hidden){
   const key=$('#houseNo').value,floor=$('#storey').selectedIndex
   const exact=roomSet.findIndex(([k,j])=>k===key&&j===floor)
+  const sameHouse=roomSet.findIndex(([k])=>k===key)
   const similar=roomSet.findIndex(([k])=>rooms[k].type===rooms[key].type)
-  location.href='./?inside='+(exact>=0?exact:Math.max(0,similar))+'#rooms'
+  location.href='./?inside='+(exact>=0?exact:sameHouse>=0?sameHouse:Math.max(0,similar))+'#rooms'
   return
  }
  const pick=Number($('#district').value)
@@ -307,14 +334,16 @@ function wire(){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
- const place=marches.find(t=>t.file===source)
+ const place=[...marches,...vale].find(t=>t.file===source)
  const url=new URL('./',location)
+ if(town)url.searchParams.set('category',categoryOf(town).id)
+ if(town?.k!=null)url.hash='sketches'
  if(place){
   url.searchParams.set('region',place.code)
   const at=Number(document.querySelector('#district').value)||0
   const current=new URL(location).searchParams.get('view')
   const special=place.views.findIndex(([v])=>/引航|两岸|湖滨|星穹/.test(v))
-  const angle=current!=='detail'?'main':place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
+  const angle=current!=='detail'?'main':place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
   url.searchParams.set('angle',angle)
  }
  location.href=url.href};$('#project').onclick=projects;$('#lights').onclick=lights;$('#floor').onclick=floor
@@ -377,8 +406,8 @@ try{
  icons();await S.init();tray();wire()
  const params=new URL(location).searchParams
  const sample=studies.find(o=>o.code===(params.get('study')||'G1').replace(/^E/,'G'))
- const model=homes.find(a=>String(a.type)===params.get('model'))
- if(model)await showModel(model);else await load(sample?.file||(await planList())[0]);
+ const model=[...landmarks,...homes].find(a=>String(a.type)===params.get('model'))
+ if(model)await showModel(model,params.get('pose'));else await load(sample?.file||(await planList())[0]);
  if(!model&&sample&&params.has('room')&&rooms[params.get('room')]&&params.get('room').startsWith(sample.code+'-'))visitRoom(sample.code,params.get('room'),+params.get('level'),+params.get('angle'))
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
  if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()

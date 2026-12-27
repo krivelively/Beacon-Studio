@@ -22,8 +22,9 @@ const districts={
  F3:['翻过北关，山路在上层院子里展开。驮畜分栏歇脚，楼板上存放草料，院心留给车队换装。','落日照到角楼时，草棚先亮起灯。跨过一阶石坎就是成捆的干草，转身便能看见驮畜栏。'],
  V3:['从东门顺着石路往商会走。两边的布棚向外挑出，抬头能看到跨街的蓝金纹章。','入夜后沿反方向看布街。灯笼挂在挑檐下，照着布卷和柜面，正中的车道一直通到东门。']
 }
+export function initLife(place){
 const params=new URLSearchParams(location.search)
-let city=cities.find(a=>a.code===params.get('life'))||cities.find(a=>a.code===params.get('region'))||cities.find(a=>a.code==='G3')
+let city=cities.find(a=>a.code===place)
 let n=Math.max(0,Math.min(11,parseInt(params.get('scene')??'10',10)||0))
 function paint(update){
  const {code,views,name}=city
@@ -73,12 +74,15 @@ function paint(update){
   return b
  }))
  if(update){
-  const u=new URL(location);u.searchParams.set('life',code);u.searchParams.set('scene',n);u.hash='life'
+  window.dispatchEvent(new CustomEvent('placepick',{detail:code}))
+  const u=new URL(location);u.searchParams.set('region',code);u.searchParams.set('life',code);u.searchParams.set('scene',n);u.hash='life'
   history.replaceState(null,'',u)
  }
 }
 window.addEventListener('townchange',e=>{
  const next=cities.find(c=>c.code===e.detail)
- if(next){city=next;paint(false)}
+ if(next&&next!==city){city=next;paint(false)}
 })
 paint(/^E[123]$/.test(params.get('life')||''))
+
+}

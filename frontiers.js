@@ -1,58 +1,165 @@
-import settlements from './marches.js'
-const $=selector=>document.querySelector(selector)
-const terrain=[
+import marches from './marches.js'
+import vale from './vale.js'
+import samples from './studies.js'
+import homes from './homes.js'
+import set from './chambers.js'
+import {categories,categoryOf,landmarks} from './catalogue.js'
 
- ['柴棚收在长檐下，风车立在牧场旁，山坡上留下了一层薄雪。','议事厅与储粮院分占两级台地，山脚靠林带避风。','城墙沿山脊转折。进南门后，沿坡往北能看见庄园的双山墙。'],
- ['两座小木桥连起风车和东岸的院子，沿水走能看到果园。','三座木桥把河道两边的长屋、工坊和田场连在一起。','穿过四座石桥，沿水轮旁的石阶上行。越过深板岩高脊，能看见瞭望塔的红旗。'],
- ['绕过湖湾就是红顶凉亭。农家在屋后种了浆果，庄院旁留有小花圃。','住宅和储粮棚围着湖湾展开，西北高处是首领长厅。','红顶庄园在西北坡，低处留给湖岸长亭、果园和药圃。']
-]
-const labels=['乡绅庄院','首领宅院','领主庄园']
+const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
-const given=settlements.find(x=>x.code===query.get('region'))
-let scale=given?.scale??2,region='FGH'.indexOf(given?.code[0]||'G')
-let focus=['main','gate','court','land'].includes(query.get('angle'))?query.get('angle'):'court'
-const selector=(el,labels,active,change)=>{
- el.replaceChildren(...labels.map((label,i)=>{
+const all=[...marches,...vale]
+const find=code=>all.find(p=>p.code===code)
+const fromRoom=find(set[query.get('inside')]?.[0].slice(0,2))
+const fromStreet=find(query.get('life'))
+const selected=find(query.get('region'))
+const anchor=location.hash
+const byLink=anchor==='#rooms'?fromRoom:anchor==='#life'?fromStreet:null
+const solo=anchor==='#housing'||anchor.startsWith('#model-')
+const category=(solo?categories[3]:categoryOf(byLink))||categories.find(c=>query.get('category')===c.id)
+ ||(query.has('homes')?categories[3]:categoryOf(selected||fromRoom||fromStreet))||categories[0]
+const codeGroup=category.digit
+const studio='./studio.html?'
+document.title=category.label+' · 灯塔沙盘'
+for(const [i,link] of [...$('categories').children].entries()){
+ if(categories[i]===category)link.setAttribute('aria-current','page')
+}
+function choose(group,index,onchange){
+ for(const [i,button] of [...group.children].entries()){
+  button.setAttribute('aria-pressed',String(i===index))
+  button.classList.toggle('on',i===index)
+  button.onclick=()=>onchange(i)
+ }
+}
+function sync(params,hash){
+ const u=new URL(location)
+ u.search=new URLSearchParams({category:category.id,...params})
+ u.hash=hash
+ history.replaceState(null,'',u)
+}
+function restoreAnchor(){
+ let target=$(anchor.slice(1))
+ if(anchor==='#agriculture')target=$('frontiers')
+ if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}))
+}
+function buildings(){
+ $('housing').hidden=false
+ const poses=['front','eaves','rear']
+ const groups=[['all','全部'],['landmark','独立地标'],...categories.slice(0,3).map(c=>[c.id,c.label+'民居'])]
+ const models=[...landmarks,...homes]
+ const groupOf=item=>item.file?'landmark':categories.find(c=>c.digit===item.code[1]).id
+ const bucket=key=>models.filter(item=>key==='all'||groupOf(item)===key)
+ let filter=groups.some(([key])=>key===query.get('family'))?query.get('family'):'all'
+ let pose=poses.includes(query.get('homes'))?query.get('homes'):'front'
+ $('family').replaceChildren(...groups.map(([key,label])=>{
   const b=document.createElement('button')
-  b.type='button';b.textContent=label;b.classList.toggle('on',active===i);b.setAttribute('aria-pressed',active===i)
-  b.onclick=()=>{change(i);render();el.children[i].focus({preventScroll:true})}
+  b.innerHTML=label+' <small>'+bucket(key).length+'</small>'
   return b
  }))
+ function render(update){
+  const items=bucket(filter)
+  choose($('family'),groups.findIndex(([k])=>k===filter),i=>{filter=groups[i][0];render(true)})
+  choose($('roofPick'),poses.indexOf(pose),i=>{pose=poses[i];render(true)})
+  $('modelCount').textContent=items.length+' 栋'
+  $('models').innerHTML=items.map(item=>{
+   const district=vale.find(d=>d.code===item.code?.slice(0,2))
+   const src=item.file?'./solo-'+item.type+'-'+pose+'.webp':'./'+(pose==='front'?'home':pose)+'-'+item.type+'.webp'
+   const url=studio+'model='+item.type+(pose==='front'?'':'&pose='+pose)
+   const extra=district?'<a class="context" href="'+studio+'study='+district.code+'&spot='+item.spot+'&view=detail">在聚落中看 · '+item.use+' ↗</a>':'<a class="context" href="'+url+'">打开独立蓝图 ↗</a>'
+   return '<article id="model-'+item.type+'"><a href="'+url+'"><img width="680" height="640" loading="lazy" src="'+src+'" alt="'+item.name+' · '+$('roofPick').children[poses.indexOf(pose)].textContent+'"><span class="badge">'+(district?.name||'独立地标')+'</span><section><h2>'+item.name+'</h2><p>'+item.note+'</p></section></a>'+extra+'</article>'
+  }).join('')
+  if(update)sync({homes:pose,family:filter},'housing')
+ }
+ render(false)
 }
-const setUrl=(code,angle)=>{
- const url=new URL(location)
- url.searchParams.set('region',code);url.searchParams.set('angle',angle);history.replaceState(null,'',url)
+const stories={
+ F:['风车立在牧场边，柴棚藏在长檐下。山坡上还留着一层薄雪。','议事厅与储粮院分占两级台地，山脚的林带替长屋挡风。','城墙沿山脊转折。进南门后，沿坡往北能看见庄园的双山墙。'],
+ G:['两座小木桥连起风车和东岸的院子，沿水走能看到果园。','三座木桥把河道两边的长屋、工坊和田场连在一起。','穿过四座石桥，沿水轮旁的石阶上行。越过深板岩高脊，能看见瞭望塔的红旗。'],
+ H:['绕过湖湾就是红顶凉亭，屋后的浆果丛一路延伸到小花圃。','住宅和储粮棚围着湖湾展开，西北高处是首领长厅。','红顶庄园在西北坡，低处留给湖岸长亭、果园和药圃。'],
+ V:['白桦庄园下是木顶农舍、砖炉面包房和低檐料棚。','交梁长屋俯瞰火塘，河边分布着木梯粮仓和晾晒作坊。','四门围合十二个街区，商会、学院和冒险者公会各占一处。']
 }
-function render(){
- const group=settlements.filter(e=>e.scale===scale),place=group[region]
- if(!place)return
- const angles=['court','main',...scale===2?['gate','land']:[]]
- if(!angles.includes(focus))focus='court'
- selector($('#scalePick'),['城镇 90 栋','部落 40 栋','村庄 10 栋'],2-scale,i=>scale=2-i)
- const landscape=['魔法学院','河上石桥','湖滨亭'][region]
- selector($('#shotPick'),[labels[scale],'全境鸟瞰',...scale===2?['南门双塔',landscape]:[]],angles.indexOf(focus),i=>focus=angles[i])
- $('#regionPick').replaceChildren(...group.map(({code,name,region:land,buildings,farms},i)=>{
-  const b=document.createElement('button')
-  b.className='regionRow';b.setAttribute('aria-pressed',i===region)
-  b.innerHTML='<img alt="" src="./'+code+'-main.webp"><span><small>'+land+'</small><strong>'+name+'</strong><em>'+buildings+' 栋 · '+farms+' 片田地</em></span><span class="turn">›</span>'
-  b.onclick=()=>{region=i;render();window.dispatchEvent(new CustomEvent("townchange",{detail:group[i].code[0]+"3"}));$('#regionPick').children[i].focus({preventScroll:true})}
-  return b
- }))
- const {name,views,code,count}=place
- const spot=focus==='main'?-1:focus==='court'?0:focus==='gate'?1:views.findIndex(([label])=>['星穹魔法学院','两岸石桥','湖滨亭'][region]===label)
- const url='./studio.html?study='+code+(spot<0?'':'&view=detail&spot='+spot)
- $('#heroLabel').textContent=name
- $('#heroText').textContent=terrain[region][scale]
- $('#heroData').textContent=count.toLocaleString('zh-CN')+' 格'
- $('#focusPic').src='./'+code+'-'+focus+'.webp'
- $('#focusPic').alt=name+' · '+(views[spot]?.[0]||'全境鸟瞰')
- $('#focusLink').href=$('#go3d').href=url
- $('#moreViews').replaceChildren(...views.map(([label],i)=>{
-  const a=document.createElement('a')
-  a.textContent=label;a.href='./studio.html?study='+code+'&view=detail&spot='+i
-  return a
- }))
- setUrl(code,focus)
+function cameraOptions(p){
+ const opts=[['main','全境鸟瞰',-1]]
+ if(p.code[0]==='V'){
+  const farm=['南坡麦田','西溪粮田','南门外田庄'][+codeGroup-1]
+  opts.unshift(['street','街景',0])
+  opts.push(['farm',farm,p.views.findIndex(([v])=>v===farm)])
+ }else{
+  opts.unshift(['court',['乡绅庄院','首领宅院','领主庄园'][p.scale],0])
+  if(p.scale===2){
+   const landmark={F:'星穹魔法学院',G:'两岸石桥',H:'湖滨亭'}[p.code[0]]
+   opts.push(['gate','南门双塔',1],['land',landmark,p.views.findIndex(([v])=>v===landmark)])
+  }
+ }
+ return opts
 }
-render()
-
+function sketches(){
+ const styles=['写实欧洲','日式幻想','黑暗奇幻']
+ const rows=samples.filter(r=>categoryOf(r)===category)
+ $('sketchCount').textContent=category.label+' · '+rows.length+' 组早期方案'
+ function render(i){
+  choose($('angles'),i,render)
+  $('cards').innerHTML=rows.map(r=>'<article><a href="'+studio+'study='+r.code+(i?'':'&view=detail')+'"><img loading="lazy" src="./'+(i?'':'street-')+r.code+'.webp" width="1120" height="810" alt="'+r.name+'"><span class="badge">'+styles[r.s]+'</span><section><h3>'+r.name+' ↗</h3><p>'+r.note+'</p></section></a></article>').join('')
+ }
+ render(0)
+}
+async function settlements(){
+ const group=all.filter(p=>categoryOf(p)===category)
+ const town=category.id==='town'
+ let place=anchor==='#agriculture'?find('V'+codeGroup):[byLink,selected,fromRoom,fromStreet].find(r=>group.includes(r))||find('G'+codeGroup)
+ let angle=anchor==='#agriculture'?'farm':query.get('angle')
+ $('settlements').hidden=false
+ $('heading').textContent=category.label
+ $('total').textContent=group.length+' 座 · '+group.reduce((n,p)=>n+p.buildings,0)+' 栋建筑'
+ $('life').hidden=$('lifeJump').hidden=!town
+ function render(){
+  const {name,code,views,count}=place
+  const options=cameraOptions(place)
+  const [key,caption,spot]=options.find(e=>e[0]===angle)||options[0]
+  angle=key
+  $('shotPick').replaceChildren(...options.map(([,label])=>{
+   const b=document.createElement('button');b.textContent=label;return b
+  }))
+  choose($('shotPick'),options.findIndex(a=>a[0]===key),i=>{
+   angle=options[i][0];render();sync({region:code,angle},'');$('shotPick').children[i].focus({preventScroll:true})
+  })
+  $('regionPick').replaceChildren(...group.map(p=>{
+   const b=document.createElement('button')
+   b.className='regionRow'
+   const shot=p.region?'court':'street'
+   b.innerHTML='<img alt="" src="./'+p.code+'-'+shot+'.webp"><span><small>'+(p.region||'银杉河谷')+'</small><strong>'+p.name+'</strong><em>'+p.buildings+' 栋'+(p.farms?' · '+p.farms+' 片田地':' · '+p.plots.length+' 个单元')+'</em></span><span class="turn" aria-hidden="true">›</span>'
+   return b
+  }))
+  choose($('regionPick'),group.indexOf(place),i=>{
+   place=group[i];render();sync({region:place.code,angle},'')
+   window.dispatchEvent(new CustomEvent('townchange',{detail:place.code}))
+   $('regionPick').children[i].focus({preventScroll:true})
+  })
+  $('heroLabel').textContent=name
+  $('heroText').textContent=stories[code[0]][+codeGroup-1]
+  $('heroData').textContent=count.toLocaleString('zh-CN')+' 格'
+  $('focusPic').src='./'+code+'-'+key+'.webp'
+  $('focusPic').alt=name+' · '+caption
+  $('focusLink').href=$('go3d').href=studio+'study='+code+(spot<0?'':'&view=detail&spot='+spot)
+  $('moreViews').replaceChildren(...views.map(([label],i)=>{
+   const a=document.createElement('a');a.textContent=label
+   a.href=studio+'study='+code+'&view=detail&spot='+i
+   return a
+  }))
+  for(let i=0;i<3;i++)$('categories').children[i].href='?category='+categories[i].id+'&region='+code[0]+categories[i].digit
+ }
+ render();sketches()
+ const {initRooms}=await import('./houserooms.js')
+ initRooms(codeGroup,place.code)
+ if(town){
+  const {initLife}=await import('./streetlife.js')
+  initLife(place.code)
+ }
+ window.addEventListener('placepick',e=>{
+  const next=group.find(r=>r.code===e.detail)
+  if(!next||next===place)return
+  place=next;render();window.dispatchEvent(new CustomEvent('townchange',{detail:place.code}))
+ })
+ $('insideJump').onclick=()=>{window.dispatchEvent(new CustomEvent('townchange',{detail:place.code}))}
+}
+if(codeGroup)await settlements();else buildings()
+restoreAnchor()
