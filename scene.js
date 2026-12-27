@@ -1,4 +1,5 @@
 import {loadResources} from './local-resources.js'
+import redwing from './redwing.js'
 import cascade from './cascade.js'
 import hill from './hill.js'
 import marches from './marches.js'
@@ -65,7 +66,8 @@ const sky=new T.Mesh(new T.SphereGeometry(1800,48,24),new T.ShaderMaterial({unif
     col=mix(col,mountain,strength);
    }
    vec3 bay=mix(vec3(.054,.256,.317),vec3(.009,.025,.057),night);
-   col=mix(col,bay,smoothstep(.078,.19,-n.y));
+   if(coast<1.5)col=mix(col,bay,smoothstep(.078,.19,-n.y));
+   else col=mix(col,mix(vec3(.115,.173,.065),vec3(.008,.015,.027),night)*(.83+.4*fb(n.xz*250.)),smoothstep(.038,.24,-n.y));
  }
  col+=night*step(.9985,hash(floor(n.xy*380.)))*smoothstep(.02,.12,h);
  gl_FragColor=vec4(col,1.);
@@ -134,7 +136,7 @@ export async function init(){
   shader.uniforms.sunset=sunset;shader.uniforms.coast=u.coast
   shader.vertexShader='attribute vec2 glow; varying vec2 lamp; varying vec3 atWorld;varying float isTop;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lamp=glow;atWorld=position;isTop=normal.y;')
   shader.fragmentShader='uniform float sunset,coast; varying vec2 lamp;varying vec3 atWorld;varying float isTop;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    outgoingLight += step(.8,lamp.x)*diffuseColor.rgb*vec3(1.35,.98,.64)*(1.+sunset*1.65);
+    outgoingLight += step(.8,lamp.x)*diffuseColor.rgb*vec3(1.35,.98,.64)*(1.+sunset*1.65)*(coast>1.5?.65:1.);
     outgoingLight += lamp.y*diffuseColor.rgb*vec3(1.,.43,.12)*(.2+sunset*1.7);
     if(coast>.5){
       if(lamp.x>.46&&lamp.x<.55){
@@ -144,6 +146,7 @@ export async function init(){
         vec3 tint=mix(vec3(.014,.178,.225),vec3(.038,.43,.56),whitewater);
         if(isTop<.1)tint=mix(vec3(.033,.315,.421),vec3(.57,.8,.89),smoothstep(-.84,1.06,foam));
         else if(whitewater>.1)tint+=vec3(.16,.21,.23)*smoothstep(.42,.89,foam);
+        if(coast>1.5)tint=vec3(.025,.176,.194)*(.91+.09*foam)+vec3(.16,.22,.24)*smoothstep(.8,.97,foam);
         outgoingLight=tint*(1.-sunset*.84)*(.76+.32*diffuseColor.b);
       }else{
         float luma=dot(outgoingLight,vec3(.26,.60,.14));
@@ -279,7 +282,7 @@ export function interior(h,level=0,angle=0){
 }
 export function streetView(code,idx=0,above=false){
  indoors=false
- const plan=[...vale,...marches,hill,cascade].find(a=>a.code===code)
+ const plan=[...vale,...marches,hill,cascade,redwing].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
  camera.fov=plan?(above?59:plan.views[idx]?.[0]==='北关驮站'?80:headroom&&idx!==0?72:64):60
@@ -288,8 +291,8 @@ export function streetView(code,idx=0,above=false){
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
  if(code===hill.code){scene.fog.near=idx===0?520:107;scene.fog.far=idx===0?810:295}
- const broad=code===cascade.code&&[0,8,9].includes(idx)
- if(code===cascade.code){
+ const broad=(code===cascade.code||code===redwing.code)&&[0,8,9].includes(idx)
+ if(code===cascade.code||code===redwing.code){
   scene.fog.near=broad?454:120;scene.fog.far=broad?1340:567
  }
  const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-12)
@@ -300,7 +303,7 @@ export function streetView(code,idx=0,above=false){
 let village=false
 export function home(which='perspective',fit=false,study=village){
  indoors=false
- camera.fov=36;camera.updateProjectionMatrix();village=study;u.coast.value=study===cascade.code?1:0;tide.visible=!!u.coast.value
+ camera.fov=36;camera.updateProjectionMatrix();village=study;u.coast.value=study===cascade.code?1:study===redwing.code?2:0;tide.visible=u.coast.value===1
  if(localSun){localSun=null;light()}
  if(fit){
   let b=new T.Box3()
@@ -323,6 +326,7 @@ export function home(which='perspective',fit=false,study=village){
  ctl.target.copy(center)
  let p={perspective:[-.42,.175,1],front:[0,.06,1],side:[1,.1,0],top:[0,1,.001],detail:[-.4,.03,1]}[which]
  if(village&&which==='perspective')p=extent>115?[-.28,1.26,1]:[-.43,.81,1]
+ if(village==='L3'&&which==='perspective')p=[-.37,.59,1]
  if(village==='K3'&&which==='perspective')p=[.18,.51,1]
  if(village==='J3'&&which==='perspective')p=[.38,.45,1]
  if(village&&which==='detail')ctl.target.set(0,7,0)

@@ -1,19 +1,21 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import redwing from './redwing.js'
 import cascade from './cascade.js'
 import hill from './hill.js'
+import redwingRoute from './redwing-route.js'
 import cascadeRoute from './cascade-route.js'
 import hillRoute from './hill-route.js'
 import {categories,categoryOf,landmarks} from './catalogue.js'
 import rooms from './rooms.js'
 import roomSet from './chambers.js'
 import cityRoutes from './ways.js'
-const routes={...cityRoutes,[hill.code]:hillRoute,[cascade.code]:cascadeRoute}
+const routes={...cityRoutes,[redwing.code]:redwingRoute,[hill.code]:hillRoute,[cascade.code]:cascadeRoute}
 import marches from './marches.js'
 import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
 import vale from './vale.js'
 import homes from './homes.js'
-const studies=[...samples,...vale,...marches,hill,cascade]
+const studies=[...samples,...vale,...marches,hill,cascade,redwing]
 import {store,saved,unpack} from './draft.js'
 import * as S from './scene.js'
 import {base,props} from './blocks.js'
@@ -102,7 +104,7 @@ function plan(text,label,file){
  if(!vox.length)throw Error('蓝图为空')
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
- clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
+ clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===redwing.file?'L3':source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
  $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
@@ -298,7 +300,7 @@ function beginRoute(code,gate=0,step=0){
  function move(save=true){
   const line=track(),i=+input.value
   S.onRoad(line,i,data.targets?.[selector.selectedIndex]||(branch()?data.detour.target:data.spring))
-  $('#walk span').textContent=code===cascade.code?['王宫','观星台','东岸','修院','码头'][selector.selectedIndex]:branch()?'街区':code===hill.code?'山顶':'市集'
+  $('#walk span').textContent=code===redwing.code?['王堡','教堂','水磨','烽塔','南岸'][selector.selectedIndex]:code===cascade.code?['王宫','观星台','东岸','修院','码头'][selector.selectedIndex]:branch()?'街区':code===hill.code?'山顶':'市集'
   $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
   if(save){
    const u=new URL(location)
@@ -341,7 +343,7 @@ function wire(){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
- const place=[...marches,...vale,hill,cascade].find(t=>t.file===source)
+ const place=[...marches,...vale,hill,cascade,redwing].find(t=>t.file===source)
  const url=new URL('./',location)
  if(town)url.searchParams.set('category',categoryOf(town).id)
  if(town?.k!=null)url.hash='sketches'

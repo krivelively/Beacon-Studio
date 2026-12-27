@@ -1,3 +1,4 @@
+import redwing from './redwing.js'
 import cascade from './cascade.js'
 import hill from './hill.js'
 import marches from './marches.js'
@@ -9,7 +10,7 @@ import {categories,categoryOf,landmarks} from './catalogue.js'
 
 const $=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
-const all=[cascade,hill,...marches,...vale]
+const all=[redwing,cascade,hill,...marches,...vale]
 const find=code=>all.find(p=>p.code===code)
 const fromRoom=find(set[query.get('inside')]?.[0].slice(0,2))
 const fromStreet=find(query.get('life'))
@@ -79,6 +80,7 @@ function buildings(){
  render(false)
 }
 const stories={
+ L:['','','沿南桥穿过城门，在集市上方分路。向东越过三孔高架桥，登上金冠王堡。向西经过教堂的玫瑰花窗，可以看见赤龙栖在峡谷尽头的烽火塔上。'],
  K:['','','从双灯塔之间的码头登上王宫，沿途升高 122 格。主桥横跨瀑布峡谷，西坡是修院和风车，东峰的金环围着一座观星台。'],
  J:['','','跨过南桥，穿过双塔城门，沿风铃集市的石阶登上钟堂。西坡有风车和气球泊台，东边的溪水从三座木桥下流过。'],
  F:['风车立在牧场边，柴棚藏在长檐下。山坡上还留着一层薄雪。','议事厅与储粮院分占两级台地，山脚的林带替长屋挡风。','城墙沿山脊转折。进南门后，沿坡往北能看见庄园的双山墙。'],
@@ -87,6 +89,7 @@ const stories={
  V:['白桦庄园下是木顶农舍、砖炉面包房和低檐料棚。','交梁长屋俯瞰火塘，河边分布着木梯粮仓和晾晒作坊。','四门围合十二个街区，商会、学院和冒险者公会各占一处。']
 }
 function cameraOptions(p){
+ if(p===redwing)return [['court','河湾',0],['night','月夜',0],['gate','城门',1],['land','王堡',2],['dragon','赤龙',3],['rose','教堂',4],['arch','拱廊',5],['mill','水磨',6],['south','回望',7],['west','西谷',9],['ridge','全境',8],['main','鸟瞰',-1],['top','俯视',-2]]
  if(p===cascade)return [['court','港湾',0],['night','月夜',0],['gate','下城',1],['water','长桥',4],['land','王宫',2],['sky','观星台',3],['mill','修院',5],['port','船埠',6],['south','回望',7],['west','西望',9],['ridge','三峰',8],['main','鸟瞰',-1],['top','俯视',-2]]
  if(p===hill)return [['court','远眺',0],['night','月夜',0],['gate','南门',1],['market','集市',2],['water','溪桥',4],['mill','风车',5],['sky','泊台',6],['land','钟堂',3],['south','回望',7],['main','鸟瞰',-1],['top','俯视',-2]]
  const opts=[['main','全境鸟瞰',-1]]
@@ -116,7 +119,7 @@ function sketches(){
 async function settlements(){
  const group=all.filter(p=>categoryOf(p)===category)
  const town=category.id==='town'
- let place=anchor==='#agriculture'?find('V'+codeGroup):[byLink,selected,fromRoom,fromStreet].find(r=>group.includes(r))||(town&&!query.has('region')?cascade:find('G'+codeGroup))
+ let place=anchor==='#agriculture'?find('V'+codeGroup):[byLink,selected,fromRoom,fromStreet].find(r=>group.includes(r))||(town&&!query.has('region')?redwing:find('G'+codeGroup))
  let angle=anchor==='#agriculture'?'farm':query.get('angle')
  $('settlements').hidden=false
  $('heading').textContent=category.label
@@ -126,7 +129,7 @@ async function settlements(){
   const {name,code,views,count}=place
   const options=cameraOptions(place)
   $('frontiers').classList.toggle('hill',!!place.keys)
-  $('regionPick').classList.toggle('six',group.length===6)
+  $('regionPick').classList.toggle('many',group.length>=6)
   const [key,caption,spot]=options.find(e=>e[0]===angle)||options[0]
   angle=key
   $('shotPick').replaceChildren(...options.map(([,label])=>{
@@ -139,7 +142,7 @@ async function settlements(){
    const b=document.createElement('button')
    b.className='regionRow'
    const shot=p.region?'court':'street'
-   b.innerHTML='<img alt="" src="./'+p.code+'-'+shot+(p.keys?'.webp':'.webp')+'"><span><small>'+(p.region||'银杉河谷')+'</small><strong>'+p.name+'</strong><em>'+p.buildings+' 栋'+(p===cascade?' · 三片高地':p.farms?' · '+p.farms+' 片田地':' · '+p.plots.length+' 个单元')+'</em></span><span class="turn" aria-hidden="true">›</span>'
+   b.innerHTML='<img alt="" src="./'+p.code+'-'+shot+(p.keys?'.webp':'.webp')+'"><span><small>'+(p.region||'银杉河谷')+'</small><strong>'+p.name+'</strong><em>'+p.buildings+' 栋'+(p===redwing?' · 河湾王堡':p===cascade?' · 三片高地':p.farms?' · '+p.farms+' 片田地':' · '+p.plots.length+' 个单元')+'</em></span><span class="turn" aria-hidden="true">›</span>'
    return b
   }))
   choose($('regionPick'),group.indexOf(place),i=>{
@@ -156,7 +159,7 @@ async function settlements(){
   $('hillLinks').hidden=!place.keys
   if(place.keys){
    $('hillWalk').href=studio+'study='+code+'&gate=0'
-   $('hillWalk').textContent=place===cascade?'从港口登顶 ↗':'沿南门登顶 ↗'
+   $('hillWalk').textContent=place===redwing?'从南桥登堡 ↗':place===cascade?'从港口登顶 ↗':'沿南门登顶 ↗'
    $('hillZoom').href=$('focusPic').src
   }
   $('moreViews').replaceChildren(...views.map(([label],i)=>{
