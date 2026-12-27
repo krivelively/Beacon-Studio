@@ -206,11 +206,11 @@ export function streetView(code,idx=0,above=false){
  const plan=[...vale,...marches].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
- camera.fov=plan?(above?59:headroom&&idx!==0?72:64):60
+ camera.fov=plan?(above?59:plan.views[idx]?.[0]==='北关驮站'?80:headroom&&idx!==0?72:64):60
  if(plan?.region && camera.aspect<1.1)camera.fov=Math.min(95,camera.fov+16)
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
- const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-10)
+ const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-12)
  ctl.target.set(...v.slice(0,3))
  localSun=!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
  light();camera.position.set(...v.slice(3));ctl.update();invalidate()

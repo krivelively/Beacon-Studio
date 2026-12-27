@@ -222,10 +222,15 @@ function beginRoute(code,gate=0,step=0){
  close();tool('view');$('#readNotice').hidden=true
  $('#district').value='walk';bar.hidden=false
  each('[data-view]',b=>b.classList.toggle('active',b.dataset.view==='detail'))
- selector.selectedIndex=[0,1,2,3].includes(gate)?gate:0
+ selector.length=4
+ selector.add(new Option('步道 · '+data.detour.title,'4'))
+ selector.selectedIndex=[0,1,2,3,4].includes(gate)?gate:0
+ const branch=()=>selector.selectedIndex===4
+ const track=()=>branch()?data.detour.line:data.ways[selector.selectedIndex]
  function move(save=true){
-  const line=data.ways[selector.selectedIndex],i=+input.value
-  S.onRoad(line,i,data.spring)
+  const line=track(),i=+input.value
+  S.onRoad(line,i,branch()?data.detour.target:data.spring)
+  $('#walk span').textContent=branch()?'街区':'市集'
   $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
   if(save){
    const u=new URL(location)
@@ -234,7 +239,7 @@ function beginRoute(code,gate=0,step=0){
    window.history.replaceState(null,'',u)
   }
  }
- function enter(i){input.max=data.ways[selector.selectedIndex].length-1;input.value=i||0;move()}
+ function enter(i){input.max=track().length-1;input.value=i||0;move()}
  selector.onchange=()=>enter(0)
  input.oninput=()=>move(false);input.onchange=()=>move()
  $('#advance').onclick=()=>{input.stepUp(5);move()}
@@ -254,9 +259,9 @@ function wire(){
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  const pick=Number($('#district').value)
  if(start>=0 && !$('#walk').hidden){
-  location.href='./?life='+town.code+'&scene=9#life';return
+  location.href='./?life='+town.code+'&scene=' + ($('#originGate').selectedIndex===4?10:9)+'#life';return
  }
- if(start>=0 && pick>=start && pick<start+10){
+ if(start>=0 && pick>=start && pick<start+12){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }

@@ -23,16 +23,24 @@ export function catalog(data,atlas){
   let o={...p,...m,textures:{...p.textures,...m.textures}}
   modelCache.set(id,o);return o
  }
+ // Plain pots are block entities. Our plans only carry the state, so show the unpatterned clay vessel.
+ const clay=(from,to,t='terracotta')=>({from,to,faces:Object.fromEntries(Object.keys(dirs).map(k=>[k,{texture:'block/'+t}]))})
+ const pot=[clay([1,0,1],[15,12,15]),clay([2,12,2],[14,13,14],'red_terracotta'),
+  clay([5,13,5],[11,15,11]),clay([4,15,4],[12,16,6],'red_terracotta'),
+  clay([4,15,10],[12,16,12],'red_terracotta'),clay([4,15,6],[6,16,10],'red_terracotta'),
+  clay([10,15,6],[12,16,10],'red_terracotta'),clay([6,15,6],[10,15.05,10],'brown_terracotta')]
  function get(s){
   if(cache.has(s))return cache.get(s)
   let id=base(s),state={...props(rows.get(id)?.[2]||''),...props(s)}, def=states[id]
   let list=[],faces=[],full=false,icon=null,lit=isGlow(id),special=false
   if(def?.variants)for(const [k,v] of Object.entries(def.variants))if(test(props(k),state)){list.push(v);break}
   if(def?.multipart) for(const part of def.multipart)if(test(part.when,state))list.push(part.apply)
+  if(id==='minecraft:decorated_pot'&&!list.length)list.push({model:'block/decorated_pot'})
   for(let variant of list){
    if(Array.isArray(variant))variant=variant[0]
    if(!variant?.model)continue
    let model=merge(ns(variant.model))
+   if(id==='minecraft:decorated_pot'&&!model.elements?.length)model={...model,elements:pot}
    function tex(t){
     for(let i=0;i<12&&t?.startsWith('#');i++)t=model.textures[t.slice(1)]
     return t&&tiles[ns(t)]?ns(t):null

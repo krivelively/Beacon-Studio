@@ -2,7 +2,12 @@
 #life .bar{margin:24px 0 16px}
 #life .bar h2{font-size:25px;margin:0}
 #lifeMain{display:grid;grid-template-columns:1.82fr 1fr;background:#fff;border-radius:16px;overflow:hidden}
-#lifeLink{display:flex;min-width:0;background:#d7e7e2;align-items:center}
+#lifeFrame{background:#d7e7e2;position:relative;display:flex;align-items:center;min-width:0}
+#lifeCompare:not([hidden]){position:absolute;display:flex;align-items:center;gap:3px;bottom:12px;left:12px;background:#132e2edd;border-radius:9px;padding:4px}
+#lifeCompare button{color:white;background:transparent;padding:6px 13px;border:0;border-radius:6px;font:500 13px "Microsoft YaHei",sans-serif}
+#lifeCompare button[aria-pressed=true]{color:#15453c;background:white;font-weight:700}
+#lifeCompare button:focus-visible{outline:2px solid #ffc878}
+#lifeLink{width:100%;display:flex;min-width:0;background:#d7e7e2;align-items:center}
 #lifeCover{display:block;width:100%;aspect-ratio:1000/680}
 #lifeCopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(16px,3.5vw,52px)}
 #lifeCity{letter-spacing:1px;color:#177268;font-weight:600}
@@ -11,8 +16,8 @@
 #letter{margin-top:9px;padding:16px 20px;border-left:3px solid #b68d53;background:#faf6eb;color:#624327}
 #letter small{letter-spacing:.5px;color:#966a3c}
 #letter h3{margin:4px 0 8px;font-size:18px}#letter p{color:#624d36;font-size:14px}
-.lifeActions{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}#walkEnter{color:#106c60;font-weight:600;font-size:14px}#lifeEnter{display:block;padding:10px 20px;margin-top:24px;background:#106c60;color:#fff;border-radius:8px}
-#lifeStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px auto 0}
+.lifeActions{margin-top:20px;display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}#detour,#walkEnter{color:#106c60;font-weight:600;font-size:14px}#lifeEnter{display:block;padding:10px 16px;margin-top:0;background:#106c60;color:#fff;border-radius:8px}
+#lifeStrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px auto 0}
 #lifeStrip button{overflow:hidden;text-align:left;background:#fff;padding:4px;border:2px solid transparent;border-radius:10px;color:#425955}
 #lifeStrip button:hover{background:#def1ee}#lifeStrip button[aria-pressed=true]{border-color:#106c60;color:#106c60;font-weight:600}
 #lifeStrip img{width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:6px;display:block}

@@ -70,4 +70,4 @@ select{max-width:170px;font-size:13px;padding:3px 6px}#notify{position:absolute;
 #walk input{width:min(15vw,200px);accent-color:#167562;cursor:pointer}
 #walk button{padding:4px 6px;height:27px;font-size:13px}#walk output{font-size:12px;min-width:32px;text-align:center}
 @media(max-width:1000px){#walk{left:12px;top:calc(var(--height) + 74px);gap:4px}}
-@media(max-width:620px){#walk{top:calc(var(--height) + 112px);padding:5px 6px}#walk input{width:18vw}#walk span{display:none}#walk select{font-size:12px}}
+@media(max-width:620px){#walk{top:calc(var(--height) + 112px);padding:5px 6px}#walk input{width:18vw}#walk span{display:none}#walk select{font-size:12px;max-width:32vw}#walk input{min-width:0;flex:1}#walk{max-width:calc(100vw - 24px)}}
