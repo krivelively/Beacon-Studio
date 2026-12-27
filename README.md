@@ -8,14 +8,22 @@
 
 | 图鉴 | 收录内容 |
 |---|---|
-| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 392 栋 |
+| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 云瀑城、风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 556 栋 |
 | [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
 | [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
 | [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
 
-城镇有五张地图，村落和部落各有四张，合计收录 572 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
+城镇有六张地图，村落和部落各有四张，合计收录 736 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
 
 图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+
+## [云瀑城 · 三峰海崖王城](https://krivelively.github.io/Beacon-Studio/?category=town&region=K3)
+
+双灯塔之间是港口的长码头。穿过下城，沿石阶上行 122 格就是王宫广场。西侧山脊是红顶修院，东峰的金色星环标出了观星台。三条支路分别通向西侧山脊、下城河桥和云瀑长桥。
+
+[月夜](https://krivelively.github.io/Beacon-Studio/?category=town&region=K3&angle=night)　·　[峡谷长桥](https://krivelively.github.io/Beacon-Studio/?category=town&region=K3&angle=water)　·　[从港口登顶](https://krivelively.github.io/Beacon-Studio/studio.html?study=K3&gate=0)　·　[步行到观星台](https://krivelively.github.io/Beacon-Studio/studio.html?study=K3&gate=1)
+
+全图有 151 栋住宅与商铺，加上王宫、修院、观星台、三座风车、五座独立塔楼与两座港口灯塔，共 164 处建筑。附属塔、桥头堡、城门、摊位和船只未另计。全景和夜景来自同一张 928,956 格的蓝图。海面远景和远山由工作台渲染，地形是连续表层。风车、星环与帆船为静态造景。图鉴无需客户端，打开大型蓝图建议用支持硬件加速的电脑。
 
 ## [风铃坂 · 日系幻想山城](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3)
 

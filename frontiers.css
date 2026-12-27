@@ -157,18 +157,28 @@ body:has(#turntable[open]){overflow:hidden}
 #frontiers.hill #focusLink{flex:none}
 #frontiers.hill #focusPic{object-fit:contain}
 @media(min-width:941px){
- #regionPick.five{grid-template-rows:repeat(5,1fr)}
- #regionPick.five img{width:28%;max-height:68px}
- #frontiers:has(.five) #focusLink{flex:none}
+ #regionPick.six{grid-template-rows:repeat(6,1fr);gap:6px}
+ #regionPick.six img{width:26%;max-height:54px}
+ #regionPick.six button{padding-block:4px}
+ #regionPick.six strong{font-size:16px}
+ #regionPick.six :is(small,em){line-height:1.28}
+ #frontiers:has(.six) #focusLink{flex:none}
 }
 @media(max-width:940px){
- #regionPick.five{grid-template-columns:repeat(5,minmax(0,1fr))}
- #regionPick.five button{padding:5px 2px;gap:4px}
- #regionPick.five img{display:none}
+ #regionPick.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #regionPick.six button{padding:5px 2px;gap:4px}
+ #regionPick.six img{display:none}
 }
 @media(max-width:740px){
  #frontiers.hill #shotPick button{flex:1 0 14%;padding:6px 4px}
- #regionPick.five{gap:4px}
- #regionPick.five strong{font-size:12px}
- #regionPick.five small{font-size:10px}
+ #regionPick.six{gap:4px}
+ #regionPick.six strong{font-size:12px}
+ #regionPick.six small{font-size:10px}
+}
+@media(max-width:920px){
+ #frontiers.hill #shotPick:has(button:nth-child(13)){width:100%;gap:3px}
+ #frontiers.hill #shotPick:has(button:nth-child(13)) button{flex:1 0 12.5%;padding:8px 1px}
+}
+@media(max-width:365px){
+ #frontiers.hill #shotPick:has(button:nth-child(13)) button{flex-basis:18%}
 }

@@ -1,4 +1,5 @@
 import {loadResources} from './local-resources.js'
+import cascade from './cascade.js'
 import hill from './hill.js'
 import marches from './marches.js'
 import vale from './vale.js'
@@ -28,15 +29,15 @@ const settings={
 }
 const color=c=>new T.Color(c)
 const u=Object.fromEntries(['zenith','horizon','cloud'].map(k=>[k,{value:color(0xffffff)}]))
-u.night={value:0}
+u.night={value:0};u.coast={value:0}
 const noise=`
  float hash(vec2 p) {vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),w=fract(p);w=w*w*(3.-2.*w);return mix(mix(hash(i),hash(i+vec2(1.,0.)),w.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),w.x),w.y);}
  float fb(vec2 p){return .55*noise(p)+.26*noise(p*2.12)+.13*noise(p*4.25)+.06*noise(p*8.5);}
 `
 const vert=`varying vec3 v;void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`
-const sky=new T.Mesh(new T.SphereGeometry(950,48,24),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
- varying vec3 v;uniform vec3 zenith,horizon,cloud;uniform float night;${noise}
+const sky=new T.Mesh(new T.SphereGeometry(1800,48,24),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
+ varying vec3 v;uniform vec3 zenith,horizon,cloud;uniform float night,coast;${noise}
  void main(){
  vec3 n=normalize(v-cameraPosition);float h=max(0.,n.y);
  vec3 col=mix(horizon,zenith,smoothstep(-.045,.21,h));
@@ -52,11 +53,40 @@ const sky=new T.Mesh(new T.SphereGeometry(950,48,24),new T.ShaderMaterial({unifo
  col=mix(col,mix(horizon,pine,.56),1.-smoothstep(nearSlope-.004,nearSlope,n.y));
  col=mix(col,mix(pine,horizon,.13),1.-smoothstep(-.28,-.012,n.y));
  col=mix(col,mix(horizon,pine,.58),1.-smoothstep(-.82,-.23,n.y));
+ if(coast>.5){
+   float t=atan(n.x,-n.z);
+   vec3 pine2=mix(vec3(.047,.185,.195),vec3(.007,.020,.043),night);
+   for(int i=0;i<4;++i){
+    float j=float(i);
+    float ridge=.102-j*.052+.158*(fb(vec2(t*6.+11.*j,j*27.))-.52)+.043*noise(vec2(t*29.,j*3.));
+    ridge+=.007*noise(vec2(t*311.,j+1.));
+    float strength=(1.-smoothstep(ridge-.002,ridge,n.y));
+    vec3 mountain=mix(horizon,pine2,.22+.155*j-.10*clamp((ridge-n.y)*9.,0.,1.));
+    col=mix(col,mountain,strength);
+   }
+   vec3 bay=mix(vec3(.054,.256,.317),vec3(.009,.025,.057),night);
+   col=mix(col,bay,smoothstep(.078,.19,-n.y));
+ }
  col+=night*step(.9985,hash(floor(n.xy*380.)))*smoothstep(.02,.12,h);
  gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`}))
 sky.renderOrder=-10;scene.add(sky)
+// Extend the water outside the harbour only for the Cloudfall presentation.
+const tide=new T.Mesh(new T.PlaneGeometry(2400,2400),new T.ShaderMaterial({transparent:true,depthWrite:false,
+ uniforms:u,vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',
+ fragmentShader:`varying vec3 v;uniform vec3 horizon;uniform float night;${noise}
+ void main(){
+  float rip=fb(v.xz*vec2(.089,.44));
+  float shimmer=pow(smoothstep(.49,.84,fb(v.xz*vec2(.11,.64))),4.);
+  vec3 c=mix(vec3(.009,.19,.238),vec3(.002,.021,.043),night)*(.58+.84*rip)+shimmer*mix(vec3(.36,.46,.48),vec3(.04,.053,.061),night);
+  float d=length(v.xz);
+  c=mix(c,horizon,.39*smoothstep(320.,960.,d));
+  gl_FragColor=vec4(c,1.-smoothstep(515.,1065.,d));
+  #include <colorspace_fragment>
+ }`
+}))
+tide.rotation.x=-Math.PI/2;tide.position.y=.98;tide.visible=false;scene.add(tide)
 scene.fog=new T.Fog(0xe6efff,110,250)
 const sunset={value:0},solar={dir:-32,level:38,power:1,shadow:true}
 let indoors=false
@@ -101,11 +131,26 @@ export async function init(){
  const tex=new T.Texture(atlas);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.anisotropy=4;tex.needsUpdate=true
  mat=new T.MeshLambertMaterial({map:tex,alphaTest:.22,vertexColors:true,side:T.DoubleSide})
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.sunset=sunset
-  shader.vertexShader='attribute vec2 glow; varying vec2 lamp;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lamp=glow;')
-  shader.fragmentShader='uniform float sunset; varying vec2 lamp;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    outgoingLight += lamp.x*diffuseColor.rgb*vec3(1.35,.98,.64)*(1.+sunset*1.65);
+  shader.uniforms.sunset=sunset;shader.uniforms.coast=u.coast
+  shader.vertexShader='attribute vec2 glow; varying vec2 lamp; varying vec3 atWorld;varying float isTop;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lamp=glow;atWorld=position;isTop=normal.y;')
+  shader.fragmentShader='uniform float sunset,coast; varying vec2 lamp;varying vec3 atWorld;varying float isTop;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight += step(.8,lamp.x)*diffuseColor.rgb*vec3(1.35,.98,.64)*(1.+sunset*1.65);
     outgoingLight += lamp.y*diffuseColor.rgb*vec3(1.,.43,.12)*(.2+sunset*1.7);
+    if(coast>.5){
+      if(lamp.x>.46&&lamp.x<.55){
+        vec3 q=atWorld;
+        float whitewater=clamp(q.y/5.,0.,1.);
+        float foam=sin(q.x*3.8+q.z*.79+sin(q.y*.11))*sin(q.x*1.6+q.z*.17+q.y*.07);
+        vec3 tint=mix(vec3(.014,.178,.225),vec3(.038,.43,.56),whitewater);
+        if(isTop<.1)tint=mix(vec3(.033,.315,.421),vec3(.57,.8,.89),smoothstep(-.84,1.06,foam));
+        else if(whitewater>.1)tint+=vec3(.16,.21,.23)*smoothstep(.42,.89,foam);
+        outgoingLight=tint*(1.-sunset*.84)*(.76+.32*diffuseColor.b);
+      }else{
+        float luma=dot(outgoingLight,vec3(.26,.60,.14));
+        outgoingLight=mix(vec3(luma),outgoingLight,1.105);
+        outgoingLight*=vec3(1.035,1.015,1.)*(.96+.06*smoothstep(0.,121.,atWorld.y));
+      }
+    }
     #include <opaque_fragment>`)
  }
  resize();light();frame()
@@ -169,7 +214,7 @@ export function rebuild(limit=top){
    }
    if(n[1]<-.2)ao*=.78
    col[a]=Math.min(255,t[0]*ao*255);col[a+1]=Math.min(255,t[1]*ao*255);col[a+2]=Math.min(255,t[2]*ao*255)
-   glow[d]=m.lit?255:0;let lightSum=0
+   glow[d]=m.lit?255:m.id==='minecraft:water'?128:0;let lightSum=0
    if(warm.has(k)){
     const x0=x+Math.round(q[0]),y0=y+Math.round(q[1]),z0=z+Math.round(q[2])
     for(let b=0;b<8;b++)lightSum+=warm.get(key(x0-(b&1),y0-(b>>1&1),z0-(b>>2)))||0
@@ -234,24 +279,28 @@ export function interior(h,level=0,angle=0){
 }
 export function streetView(code,idx=0,above=false){
  indoors=false
- const plan=[...vale,...marches,hill].find(a=>a.code===code)
+ const plan=[...vale,...marches,hill,cascade].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
  camera.fov=plan?(above?59:plan.views[idx]?.[0]==='北关驮站'?80:headroom&&idx!==0?72:64):60
- if(code===hill.code)camera.fov=plan.fov[idx]||64
+ if(plan?.fov)camera.fov=plan.fov[idx]||64
  if(plan?.region && camera.aspect<1.1)camera.fov=Math.min(95,camera.fov+16)
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
  if(code===hill.code){scene.fog.near=idx===0?520:107;scene.fog.far=idx===0?810:295}
+ const broad=code===cascade.code&&[0,8,9].includes(idx)
+ if(code===cascade.code){
+  scene.fog.near=broad?454:120;scene.fog.far=broad?1340:567
+ }
  const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-12)
  ctl.target.set(...v.slice(0,3))
- localSun=!(code===hill.code&&idx===0)&&!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
+ localSun=!broad&&!(code===hill.code&&idx===0)&&!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
  light();camera.position.set(...v.slice(3));ctl.update();invalidate()
 }
 let village=false
 export function home(which='perspective',fit=false,study=village){
  indoors=false
- camera.fov=36;camera.updateProjectionMatrix();village=study
+ camera.fov=36;camera.updateProjectionMatrix();village=study;u.coast.value=study===cascade.code?1:0;tide.visible=!!u.coast.value
  if(localSun){localSun=null;light()}
  if(fit){
   let b=new T.Box3()
@@ -274,6 +323,7 @@ export function home(which='perspective',fit=false,study=village){
  ctl.target.copy(center)
  let p={perspective:[-.42,.175,1],front:[0,.06,1],side:[1,.1,0],top:[0,1,.001],detail:[-.4,.03,1]}[which]
  if(village&&which==='perspective')p=extent>115?[-.28,1.26,1]:[-.43,.81,1]
+ if(village==='K3'&&which==='perspective')p=[.18,.51,1]
  if(village==='J3'&&which==='perspective')p=[.38,.45,1]
  if(village&&which==='detail')ctl.target.set(0,7,0)
  if(which==='detail'&&center.y>10){ctl.target.set(-2,14,7)}

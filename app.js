@@ -1,17 +1,19 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import cascade from './cascade.js'
 import hill from './hill.js'
+import cascadeRoute from './cascade-route.js'
 import hillRoute from './hill-route.js'
 import {categories,categoryOf,landmarks} from './catalogue.js'
 import rooms from './rooms.js'
 import roomSet from './chambers.js'
 import cityRoutes from './ways.js'
-const routes={...cityRoutes,[hill.code]:hillRoute}
+const routes={...cityRoutes,[hill.code]:hillRoute,[cascade.code]:cascadeRoute}
 import marches from './marches.js'
 import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
 import vale from './vale.js'
 import homes from './homes.js'
-const studies=[...samples,...vale,...marches,hill]
+const studies=[...samples,...vale,...marches,hill,cascade]
 import {store,saved,unpack} from './draft.js'
 import * as S from './scene.js'
 import {base,props} from './blocks.js'
@@ -100,7 +102,7 @@ function plan(text,label,file){
  if(!vox.length)throw Error('蓝图为空')
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
- clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
+ clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
  $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
@@ -287,14 +289,16 @@ function beginRoute(code,gate=0,step=0){
  $('#district').value='walk';bar.hidden=false
  each('[data-view]',b=>b.classList.toggle('active',b.dataset.view==='detail'))
  selector.length=4
+ const names=data.names||['南门','西门','北门','东门']
+ for(let i=0;i<4;i++)selector.options[i].textContent=names[i]
  selector.add(new Option('步道 · '+data.detour.title,'4'))
  selector.selectedIndex=[0,1,2,3,4].includes(gate)?gate:0
  const branch=()=>selector.selectedIndex===4
  const track=()=>branch()?data.detour.line:data.ways[selector.selectedIndex]
  function move(save=true){
   const line=track(),i=+input.value
-  S.onRoad(line,i,branch()?data.detour.target:data.spring)
-  $('#walk span').textContent=branch()?'街区':code===hill.code?'山顶':'市集'
+  S.onRoad(line,i,data.targets?.[selector.selectedIndex]||(branch()?data.detour.target:data.spring))
+  $('#walk span').textContent=code===cascade.code?['王宫','观星台','东岸','修院','码头'][selector.selectedIndex]:branch()?'街区':code===hill.code?'山顶':'市集'
   $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
   if(save){
    const u=new URL(location)
@@ -337,7 +341,7 @@ function wire(){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
- const place=[...marches,...vale,hill].find(t=>t.file===source)
+ const place=[...marches,...vale,hill,cascade].find(t=>t.file===source)
  const url=new URL('./',location)
  if(town)url.searchParams.set('category',categoryOf(town).id)
  if(town?.k!=null)url.hash='sketches'
@@ -346,7 +350,7 @@ function wire(){
   const at=Number(document.querySelector('#district').value)||0
   const current=new URL(location).searchParams.get('view')
   const special=place.views.findIndex(([v])=>/引航|两岸|湖滨|星穹/.test(v))
-  const angle=current!=='detail'?'main':place===hill?(at===0&&S.mode==='night'?'night':hill.keys[at]||'court'):place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
+  const angle=current!=='detail'?'main':place.keys?(at===0&&S.mode==='night'?'night':place.keys[at]||'court'):place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
   url.searchParams.set('angle',angle)
  }
  location.href=url.href};$('#project').onclick=projects;$('#lights').onclick=lights;$('#floor').onclick=floor
@@ -414,7 +418,7 @@ try{
  if(!model&&sample&&params.has('room')&&rooms[params.get('room')]&&params.get('room').startsWith(sample.code+'-'))visitRoom(sample.code,params.get('room'),+params.get('level'),+params.get('angle'))
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
  if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()
- if(!model&&sample===hill&&params.get('view')==='top')$('[data-view=top]').click()
+ if(!model&&sample?.keys&&params.get('view')==='top')$('[data-view=top]').click()
  if(!model&&routes[sample?.code]&&params.has('gate'))beginRoute(sample.code,+params.get('gate'),+params.get('step'))
  if(['gold','night'].includes(params.get('time')))S.light(params.get('time'))
  $('#loader').hidden=true
