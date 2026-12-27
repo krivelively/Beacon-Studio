@@ -1,4 +1,9 @@
 *{box-sizing:border-box}
+#readNotice{position:fixed;left:20px;top:calc(var(--height) + 19px);padding:7px 17px;background:#10695e;color:#fff;font-weight:600}
+#panel.bulletin{background:#fffaec;color:#614525;border:1px solid #d7c19c;line-height:1.9}
+#panel.bulletin h3{margin:2px 0 10px}
+#panel.bulletin p{font-size:14px;color:#4b3825}
+@media(max-width:720px){#readNotice{top:calc(var(--height) + 68px);left:12px}}
 :root{--ink:#203438;--muted:#657577;--teal:#087b6f;--wash:#def1ec;--height:62px}
 body{font:14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);margin:0;overflow:hidden;user-select:none;background:#c9dfee}
 [hidden]{display:none!important}button,select,input{font:inherit;color:inherit}button{display:inline-flex;justify-content:center;align-items:center;gap:7px;background:transparent;border:none;cursor:pointer;border-radius:8px;height:36px;min-width:36px;padding:0 8px;transition:background .14s,color .14s;white-space:nowrap}

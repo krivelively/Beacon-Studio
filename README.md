@@ -2,6 +2,8 @@
 
 [打开聚落图鉴](https://krivelively.github.io/Beacon-Studio/)　·　[进入三维工作台](https://krivelively.github.io/Beacon-Studio/studio.html)
 
+[查看五城街景](https://krivelively.github.io/Beacon-Studio/?life=E3&scene=0#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
+
 浏览四种地形的村庄、部落和城镇，切换鸟瞰、庄园和地标机位。图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
 
 ## 第一次使用三维工作台

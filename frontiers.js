@@ -35,7 +35,7 @@ function render(){
   const b=document.createElement('button')
   b.className='regionRow';b.setAttribute('aria-pressed',i===region)
   b.innerHTML='<img alt="" src="./'+code+'-main.webp"><span><small>'+land+'</small><strong>'+name+'</strong><em>'+buildings+' 栋 · '+farms+' 片田地</em></span><span class="turn">›</span>'
-  b.onclick=()=>{region=i;render();$('#regionPick').children[i].focus({preventScroll:true})}
+  b.onclick=()=>{region=i;render();window.dispatchEvent(new CustomEvent("townchange",{detail:group[i].code[0]+"3"}));$('#regionPick').children[i].focus({preventScroll:true})}
   return b
  }))
  const {name,views,code,count}=place

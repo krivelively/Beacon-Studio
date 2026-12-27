@@ -1,0 +1,24 @@
+#life{border-bottom:1px solid #caddd9;padding-bottom:26px;scroll-margin-top:12px}
+#life .bar{margin:24px 0 16px}
+#life .bar h2{font-size:25px;margin:0}
+#lifeMain{display:grid;grid-template-columns:1.82fr 1fr;background:#fff;border-radius:16px;overflow:hidden}
+#lifeLink{display:flex;min-width:0;background:#d7e7e2;align-items:center}
+#lifeCover{display:block;width:100%;aspect-ratio:1000/680}
+#lifeCopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(16px,3.5vw,52px)}
+#lifeCity{letter-spacing:1px;color:#177268;font-weight:600}
+#lifeTitle{font-size:clamp(22px,2.2vw,35px);margin:6px 0}
+#lifeDesc,#letter p{font-size:15px;line-height:1.85}
+#letter{margin-top:9px;padding:16px 20px;border-left:3px solid #b68d53;background:#faf6eb;color:#624327}
+#letter small{letter-spacing:.5px;color:#966a3c}
+#letter h3{margin:4px 0 8px;font-size:18px}#letter p{color:#624d36;font-size:14px}
+#lifeEnter{display:block;padding:10px 20px;margin-top:24px;background:#106c60;color:#fff;border-radius:8px}
+#lifeStrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:14px auto 0}
+#lifeStrip button{overflow:hidden;text-align:left;background:#fff;padding:4px;border:2px solid transparent;border-radius:10px;color:#425955}
+#lifeStrip button:hover{background:#def1ee}#lifeStrip button[aria-pressed=true]{border-color:#106c60;color:#106c60;font-weight:600}
+#lifeStrip img{width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:6px;display:block}
+#lifeStrip span{display:block;padding:6px 6px 3px}
+#lifeJump{font-size:14px;color:#116f66;display:inline-block;padding:7px 0;font-weight:bold;margin:0 0 0 14px}
+#lifeJump:hover{text-decoration:underline}
+@media(max-width:1030px){#lifeMain{grid-template-columns:1.55fr 1fr}#lifeCopy{padding:20px}#lifeStrip span{font-size:13px;padding:4px}#lifeStrip{gap:5px}#letter{padding:10px 12px}#lifeEnter{margin-top:14px}}
+@media(max-width:800px){#lifeMain{grid-template-columns:1fr}#lifeStrip{grid-template-columns:repeat(4,1fr)}#life #lifeCities{gap:2px}#lifeCities button{padding:5px 9px}#lifeStrip span{padding:3px;font-size:12px}#lifeCopy{padding:18px}#life .bar{gap:8px}#lifeTitle{margin:2px 0}#lifeDesc{font-size:14px}#lifeJump{margin-left:0}}
+@media(max-width:470px){#lifeCities button{font-size:12px;padding:6px 5px}#lifeStrip button{padding:1px}#lifeStrip span{padding:3px 0;text-align:center;font-size:11px}#lifeCities{width:100%;justify-content:space-around}}

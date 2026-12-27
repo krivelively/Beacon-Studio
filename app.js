@@ -1,5 +1,6 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
 import marches from './marches.js'
+import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
 import vale from './vale.js'
 import homes from './homes.js'
@@ -93,6 +94,7 @@ function plan(text,label,file){
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
  clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,studies.some(st=>st.file===source)||total>65000);update()
+ $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
  const jump=$('#district')
  jump.hidden=!picked?.views
@@ -193,8 +195,19 @@ function click(e){
  commit(edits);S.highlight(null)
 }
 function wire(){
+ $('#readNotice').onclick=()=>{
+  const id=studies.find(r=>r.file===source)?.code
+  if(letters[id])show('bulletin','城中公告',noticeHTML(id))
+ }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
+ const town=studies.find(t=>t.file===source)
+ const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
+ const pick=Number($('#district').value)
+ if(start>=0 && pick>=start && pick<start+7){
+  location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
+  return
+ }
  const place=marches.find(t=>t.file===source)
  const url=new URL('./',location)
  if(place){
@@ -222,6 +235,9 @@ function wire(){
   const id=studies.find(r=>r.file===source)?.code
   const street=id&&b.dataset.view==='detail'
   const spot=Number($('#district').value)||0
+  const name=studies.find(r=>r.code===id)?.views?.[spot]?.[0]
+  $('#readNotice').hidden=!(street&&letters[id]&&name==='公会公告栏')
+  if(panel.classList.contains('bulletin'))close()
   if(street)S.streetView(id,spot);else {S.home(b.dataset.view);$('#district').value=''}
   if(id){
    const url=new URL(location)
@@ -258,6 +274,8 @@ try{
  const model=homes.find(a=>String(a.type)===params.get('model'))
  if(model)await showModel(model);else await load(sample?.file||(await planList())[0]);
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
- if(sample&&params.get('view')==='detail')$('[data-view=detail]').click();$('#loader').hidden=true
+ if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()
+ if(['gold','night'].includes(params.get('time')))S.light(params.get('time'))
+ $('#loader').hidden=true
 }catch(e){console.error(e);$('#loadStatus').textContent='加载失败 · '+e.message}
 

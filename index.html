@@ -32,11 +32,11 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 #housing,#agriculture{scroll-margin-top:16px}
 @media(max-width:950px){#models{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#farms{grid-template-columns:1fr}#models{gap:9px}#models .name{font-size:15px}#models section,#models .context{padding:9px}#models .badge{padding:2px 5px;top:6px;left:6px}#models p{font-size:12px}}
-</style><link rel="stylesheet" href="./frontiers.css"></head><body>
+</style><link rel="stylesheet" href="./frontiers.css"><link rel="stylesheet" href="./streetlife.css"></head><body>
 <header><nav><img src="mark.svg" width="32"><strong>灯塔沙盘</strong><span>聚落图鉴</span><a href="./studio.html">三维工作台 ↗</a></nav></header>
 <main><div id="frontiers">
 <div class="bar">
-<div><h1>四境庄园</h1><p>海岸、高山、河谷、盆地　·　12 张新蓝图</p></div>
+<div><h1>四境庄园</h1><p>海岸、高山、河谷、盆地　·　12 张新蓝图 <a href="#life" id="lifeJump">看五城街景 ↓</a></p></div>
 <div class="pick" role="group" aria-label="聚落规模" id="scalePick"></div>
 </div>
 <div class="front-grid">
@@ -54,6 +54,16 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 <details><summary>更多地标与住宅机位</summary><div id="moreViews"></div></details>
 </div>
 <script>if(new URLSearchParams(location.search).has("study")||new URLSearchParams(location.search).has("model"))location.replace("./studio.html"+location.search)</script><script type="module" src="./frontiers.js"></script>
+<div id="life">
+<div class="bar"><div><h2>五城街景</h2><p>选择一处街景，在五座城之间切换。点开公告栏可以读到当地消息。</p></div>
+<div class="pick" role="group" id="lifeCities" aria-label="街景城市"></div></div>
+<div id="lifeMain">
+<a id="lifeLink" title="从这里进入三维沙盘"><img id="lifeCover" loading="lazy" alt=""></a>
+<div id="lifeCopy" aria-live="polite"><small id="lifeCity"></small><h2 id="lifeTitle"></h2><p id="lifeDesc"></p><div id="letter" hidden></div><a id="lifeEnter">从这里进入沙盘　↗</a></div>
+</div>
+<div id="lifeStrip" role="group" aria-label="街景机位"></div>
+</div>
+<script type="module" src="./streetlife.js"></script>
 <div class="bar"><div><h1>银杉河谷</h1><p>从山麓村舍到河港城墙，沿着河道看三种聚落尺度。</p></div>
 <div class="pick" id="valleyAngles"><button class="on">鸟瞰</button><button>街景</button></div></div>
 <div id="vale"></div><div id="tour"><strong>地标直达</strong></div>
