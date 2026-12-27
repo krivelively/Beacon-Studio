@@ -94,6 +94,7 @@ function plan(text,label,file){
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
  clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,studies.some(st=>st.file===source)||total>65000);update()
+ modelItem=null
  $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
  const jump=$('#district')
@@ -102,7 +103,7 @@ function plan(text,label,file){
  jump.onchange=()=>{if(!jump.value)$('[data-view=perspective]').click();else $('[data-view=detail]').click()}
  if(picked||new URL(location).searchParams.has('study')||new URL(location).searchParams.has('model')){
   const url=new URL(location)
-  url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model')
+  url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model');url.searchParams.delete('pose')
   if(picked)url.searchParams.set('study',picked.code);else url.searchParams.delete('study')
   window.history.replaceState(null,'',url)
  }
@@ -112,10 +113,29 @@ function plan(text,label,file){
  if(S.proxies)toast(S.proxies+' 个特殊模型以图标或粒子材质预览')
 }
 const label=f=>f.replace(/^\d+[A-Z]?\s+/,'')
+let modelItem=null
+function inspectRoof(view){
+ const item=modelItem
+ const jump=$('#district')
+ if(!['front','rear','eaves'].includes(view))view='front'
+ jump.value=view
+ S.portrait(item,view)
+ const u=new URL(location)
+ u.searchParams.set('model',item.type)
+ if(view==='front')u.searchParams.delete('pose');else u.searchParams.set('pose',view)
+ window.history.replaceState(null,'',u)
+ each('[data-view]',a=>a.classList.toggle('active',a.dataset.view===(view==='front'?'perspective':'detail')))
+}
 async function showModel(item){
+ const view=new URL(location).searchParams.get('pose')
  const text=await (await get('./home-'+item.type+'.txt')).text()
  plan(text,item.name,'')
- S.portrait(item)
+ modelItem=item
+ const selector=$('#district')
+ selector.hidden=false
+ selector.innerHTML='<option value="front">整栋外观</option><option value="eaves">檐下仰视</option><option value="rear">后坡与背檐</option>'
+ selector.onchange=()=>inspectRoof(selector.value)
+ inspectRoof(view)
  const u=new URL(location);u.searchParams.set('model',item.type);window.history.replaceState(null,'',u)
  document.title=item.name+' · 灯塔沙盘'
 }
@@ -130,7 +150,7 @@ async function checkpoint(){
 }
 function maySwitch(){return !history.length||confirm('切换将清除本次修改。已导出需要保存的蓝图吗？')}
 async function projects(){
- const list=await planList()
+ const list=(await planList()).filter(f=>!/^3[123] /.test(f))
  if(!show('projects','建筑蓝图','<button class="wide" id="import">'+ico('folder-open')+'导入本地 .plan</button><button class="wide" id="stash">'+ico('save')+'保存当前草稿 · Ctrl S</button><button class="wide" id="recall">'+ico('history')+'恢复草稿 · '+esc(saved()?.title||'暂无')+'</button><button class="wide" id="empty">'+ico('plus')+'新建空白地台</button><button class="wide" id="refresh">'+ico('refresh-cw')+'重载当前蓝图</button><hr>'+list.map((f,i)=>'<button class="wide '+(source===f?'active':'')+'" data-file="'+i+'">'+ico(source===f?'check':'box')+esc(label(f))+'</button>').join('')))return
  each('[data-file]',b=>b.onclick=()=>{if(maySwitch())load(list[b.dataset.file])})
  $('#stash').onclick=()=>{checkpoint();close()}
@@ -201,6 +221,7 @@ function wire(){
  }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
+  if(modelItem){location.href='./?homes='+($('#district').value==='eaves'?'eaves':'front')+'#housing';return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  const pick=Number($('#district').value)
@@ -233,6 +254,10 @@ function wire(){
  each('[data-mode]',b=>b.onclick=()=>{close();tool(b.dataset.mode)})
  each('[data-view]',b=>b.onclick=()=>{
   const id=studies.find(r=>r.file===source)?.code
+  if(modelItem){
+   if(['perspective','detail'].includes(b.dataset.view)){close();inspectRoof(b.dataset.view==='perspective'?'front':'eaves');return}
+   const u=new URL(location);u.searchParams.delete('pose');window.history.replaceState(null,'',u)
+  }
   const street=id&&b.dataset.view==='detail'
   const spot=Number($('#district').value)||0
   const name=studies.find(r=>r.code===id)?.views?.[spot]?.[0]
@@ -270,7 +295,7 @@ function wire(){
 try{
  icons();await S.init();tray();wire()
  const params=new URL(location).searchParams
- const sample=studies.find(o=>o.code===params.get('study'))
+ const sample=studies.find(o=>o.code===(params.get('study')||'G1').replace(/^E/,'G'))
  const model=homes.find(a=>String(a.type)===params.get('model'))
  if(model)await showModel(model);else await load(sample?.file||(await planList())[0]);
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')

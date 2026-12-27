@@ -6,7 +6,7 @@
 #heroData{position:absolute;bottom:14px;right:15px;font-size:12px;letter-spacing:.5px;background:#0c332fcc;padding:5px 10px;color:#fff;border-radius:6px}
 #shotPick{align-self:center;justify-content:center}
 .front-list{display:flex;flex-direction:column;min-width:0;gap:10px}
-#regionPick{display:grid;grid-template-rows:repeat(4,1fr);gap:9px;flex:1}
+#regionPick{display:grid;grid-template-rows:repeat(3,1fr);gap:9px;flex:1}
 button.regionRow{border-radius:12px;background:#fff;box-shadow:0 2px 8px #244b4908;text-align:left;display:flex;align-items:center;gap:16px;padding:7px 16px 7px 7px;border:2px solid transparent;min-width:0;color:#27433e}
 .regionRow[aria-pressed=true]{border-color:#167a6d;background:#fafffe}
 .regionRow:hover{background:#dcefeb}
@@ -27,7 +27,7 @@ button.regionRow{border-radius:12px;background:#fff;box-shadow:0 2px 8px #244b49
 @media(max-width:1150px){.front-grid{grid-template-columns:minmax(0,1.75fr) minmax(274px,1fr);gap:15px}.regionRow img{width:34%}.regionRow strong{font-size:16px}.front-info h2{font-size:21px}.front-info p{font-size:13px}button.regionRow{gap:12px;padding:4px 10px 4px 4px}.regionRow small{display:none}#shotPick button{padding:5px 10px}}
 @media(max-width:900px){
  .front-grid{display:flex;flex-direction:column}.front-list{display:contents}
- .front-display{order:2}#regionPick{order:1;grid-template-columns:repeat(4,1fr);grid-template-rows:none;gap:6px}
+ .front-display{order:2}#regionPick{order:1;grid-template-columns:repeat(3,1fr);grid-template-rows:none;gap:6px}
  .front-info{order:3;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:0}
  #go3d{grid-row:1/3;grid-column:2}.front-info p{margin:0;min-height:0}
  .regionRow .turn,.regionRow em{display:none}.regionRow small{display:block}

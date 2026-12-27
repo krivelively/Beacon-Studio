@@ -36,7 +36,7 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 <header><nav><img src="mark.svg" width="32"><strong>灯塔沙盘</strong><span>聚落图鉴</span><a href="./studio.html">三维工作台 ↗</a></nav></header>
 <main><div id="frontiers">
 <div class="bar">
-<div><h1>四境庄园</h1><p>海岸、高山、河谷、盆地　·　12 张新蓝图 <a href="#life" id="lifeJump">看五城街景 ↓</a></p></div>
+<div><h1>三境庄园</h1><p>高山、河谷、盆地　·　9 张蓝图 <a href="#life" id="lifeJump">看四城街景 ↓</a></p></div>
 <div class="pick" role="group" aria-label="聚落规模" id="scalePick"></div>
 </div>
 <div class="front-grid">
@@ -55,7 +55,7 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 </div>
 <script>if(new URLSearchParams(location.search).has("study")||new URLSearchParams(location.search).has("model"))location.replace("./studio.html"+location.search)</script><script type="module" src="./frontiers.js"></script>
 <div id="life">
-<div class="bar"><div><h2>五城街景</h2><p>选择一处街景，在五座城之间切换。点开公告栏可以读到当地消息。</p></div>
+<div class="bar"><div><h2>四城街景</h2><p>选择一处街景，在四座城之间切换。点开公告栏可以读到当地消息。</p></div>
 <div class="pick" role="group" id="lifeCities" aria-label="街景城市"></div></div>
 <div id="lifeMain">
 <a id="lifeLink" title="从这里进入三维沙盘"><img id="lifeCover" loading="lazy" alt=""></a>
@@ -67,7 +67,7 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 <div class="bar"><div><h1>银杉河谷</h1><p>从山麓村舍到河港城墙，沿着河道看三种聚落尺度。</p></div>
 <div class="pick" id="valleyAngles"><button class="on">鸟瞰</button><button>街景</button></div></div>
 <div id="vale"></div><div id="tour"><strong>地标直达</strong></div>
-<div id="housing" class="bar"><div><h1>民居房型</h1><p>打开单栋可旋转、改建和导出。点击「在聚落中看」查看它和街道的关系。</p></div><div id="family" class="pick" role="group" aria-label="民居分区"></div></div>
+<div id="housing" class="bar"><div><h1>民居房型</h1><p>切换到檐下，近看椽头、挑梁与檐角。点图片进入三维沙盘。</p></div><div class="pick" id="roofPick" role="group" aria-label="房型视角"><button>整栋外观</button><button>檐下仰视</button></div><div id="family" class="pick" role="group" aria-label="民居分区"></div></div>
 <div id="models"></div>
 <div id="agriculture" class="bar"><div><h1>田地与农庄</h1><p>25 个生产地块，沿村路、麦场和城门外的运粮路分布。</p></div></div>
 <div id="farms"></div>
@@ -78,10 +78,19 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 import rows from './studies.js'
 import valley from './vale.js'
 import homes from './homes.js'
+let eaves=new URL(location).searchParams.get('homes')==='eaves'
 function filterHomes(map){
+ document.querySelectorAll('#roofPick button').forEach((btn,i)=>{
+  btn.classList.toggle('on',i===Number(eaves));btn.setAttribute('aria-pressed',String(i===Number(eaves)))
+  btn.onclick=()=>{
+   eaves=Boolean(i)
+   const u=new URL(location);u.searchParams.set('homes',eaves?'eaves':'front');u.hash='housing'
+   history.replaceState(null,'',u);filterHomes(map)
+  }
+ })
  document.querySelector('#models').innerHTML=homes.filter(item=>!map||Number(item.code[1])===map).map(item=>{
  const district=valley[Number(item.code[1])-1]
- return `<article><a href="./studio.html?model=${item.type}"><img loading="lazy" src="./home-${item.type}.webp" alt="${item.name}"><div class="badge">${district.name}</div><section><div class="name">${item.name}<b>↗</b></div><p>${item.note}</p></section></a><a class="context" href="./studio.html?study=${district.code}&spot=${item.spot}&view=detail">在聚落中看 · ${item.use} ↗</a></article>`
+ return `<article><a href="./studio.html?model=${item.type}${eaves?'&pose=eaves':''}"><img width="680" height="640" style="aspect-ratio:680/640;height:auto" src="./${eaves?'eaves':'home'}-${item.type}.webp" alt="${item.name}"><div class="badge">${district.name}</div><section><div class="name">${item.name}<b>↗</b></div><p>${item.note}</p></section></a><a class="context" href="./studio.html?study=${district.code}&spot=${item.spot}&view=detail">在聚落中看 · ${item.use} ↗</a></article>`
  }).join('')
  document.querySelectorAll('#family button').forEach((btn,i)=>{btn.classList.toggle('on',i===map);btn.setAttribute('aria-pressed',i===map)})
 }

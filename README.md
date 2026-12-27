@@ -2,9 +2,17 @@
 
 [打开聚落图鉴](https://krivelively.github.io/Beacon-Studio/)　·　[进入三维工作台](https://krivelively.github.io/Beacon-Studio/studio.html)
 
-[查看五城街景](https://krivelively.github.io/Beacon-Studio/?life=E3&scene=0#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
+[查看四城街景](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=0#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
 
-浏览四种地形的村庄、部落和城镇，切换鸟瞰、庄园和地标机位。图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+浏览高山、河谷和盆地三种地形的村庄、部落和城镇，切换鸟瞰、庄园和地标机位。图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+
+## 屋檐与山墙
+
+[16 栋民居的檐下近照](https://krivelively.github.io/Beacon-Studio/?homes=eaves#housing)　·　[银桥谷城领主庄园](https://krivelively.github.io/Beacon-Studio/?region=G3&angle=court)
+
+在房型区切换整栋外观与檐下仰视。点图片进入工作台，还可以从视角菜单看后坡与背檐。主檐向外挑，转角处用深色木梁包住椽头，倒置楼梯承接墙柱。三座领主庄园分别采用双山墙、错层石板屋脊和红瓦尖塔。
+
+造型参考了[威斯敏斯特大厅木拱架](https://www.parliament.uk/about/living-heritage/building/palace/westminsterhall/architecture/the-hammer-beam-roof-/)、[博讷主庭院的木廊与老虎窗](https://musee.hospices-de-beaune.com/sites/musee/files/2022-06/Dossier%20de%20pr%C3%A9sentation%20-%20H%C3%B4tel-Dieu%20de%20Beaune%20-%20Hospices%20Civils%20de%20Beaune_0.pdf#page=5)和[布鲁日钟楼与市集大厅](https://press.visitbruges.be/en/experiencing-bruges/storylines/unesco-world-heritage/belfry)。塔尖、层高和瓦色按幻想中世纪风格设计。
 
 ## 第一次使用三维工作台
 

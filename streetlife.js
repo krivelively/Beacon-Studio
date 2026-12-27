@@ -14,7 +14,7 @@ const captions=[
  '驿站门外有一条长水槽，石柱旁备了干草，方便过路的车夫歇脚。'
 ]
 const params=new URLSearchParams(location.search)
-let city=cities.find(a=>a.code===params.get('life'))||cities.find(a=>a.code===params.get('region'))||cities[0]
+let city=cities.find(a=>a.code===params.get('life'))||cities.find(a=>a.code===params.get('region'))||cities.find(a=>a.code==='G3')
 let n=Math.max(0,Math.min(6,parseInt(params.get('scene'),10)||0))
 function paint(update){
  const {code,views,name}=city
@@ -50,4 +50,4 @@ window.addEventListener('townchange',e=>{
  const next=cities.find(c=>c.code===e.detail)
  if(next){city=next;paint(false)}
 })
-paint(false)
+paint(/^E[123]$/.test(params.get('life')||''))
