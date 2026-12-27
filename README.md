@@ -8,14 +8,22 @@
 
 | 图鉴 | 收录内容 |
 |---|---|
-| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 赤翼城、云瀑城、风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 737 栋 |
+| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 圣洛迦城、赤翼城、云瀑城、风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 1,102 栋 |
 | [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
 | [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
 | [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋西幻街屋、3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
 
-城镇有七张地图，村落和部落各有四张，合计收录 917 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
+城镇有八张地图，村落和部落各有四张，合计收录 1,282 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
 
 图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+
+## [圣洛迦城 · 长廊街区](https://krivelively.github.io/Beacon-Studio/?category=town&region=M3)
+
+沿广场西街走过双层拱廊、书铺与钟楼，往北穿过红瓦街巷，河边有木廊和屋顶露台。363 栋街屋、主教堂和修道院共计 365 栋。31 处井台与庭院、桥梁和城防设施另计。蓝图共 936,219 格，主要展示建筑外观，部分店铺设有门厅与柜台。
+
+图鉴有 16 个实拍视角，使用 Java 1.21.1、Voxy 和 iterationT 光影。点击「下载蓝图」可直接保存 .plan 文件。工作台采用浏览器光照，门默认关闭。
+
+[西街钟楼](https://krivelively.github.io/Beacon-Studio/?category=town&region=M3&angle=court)　·　[河岸](https://krivelively.github.io/Beacon-Studio/?category=town&region=M3&angle=banks)　·　[西街夜灯](https://krivelively.github.io/Beacon-Studio/?category=town&region=M3&angle=night)　·　[打开三维蓝图](https://krivelively.github.io/Beacon-Studio/studio.html?study=M3&view=detail&spot=0)
 
 ## [赤翼城 · 西幻河湾](https://krivelively.github.io/Beacon-Studio/?category=town&region=L3)
 

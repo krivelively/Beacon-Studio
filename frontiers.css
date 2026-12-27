@@ -157,7 +157,7 @@ body:has(#turntable[open]){overflow:hidden}
 #frontiers.hill #focusLink{flex:none}
 #frontiers.hill #focusPic{object-fit:contain}
 @media(min-width:941px){
- #regionPick.many{grid-template-rows:repeat(7,1fr);gap:4px}
+ #regionPick.many{grid-template-rows:repeat(8,1fr);gap:4px}
  #regionPick.many img{width:25%;max-height:50px}
  #regionPick.many button{padding-block:3px}
  #regionPick.many strong{font-size:16px}
@@ -166,7 +166,7 @@ body:has(#turntable[open]){overflow:hidden}
 }
 @media(max-width:940px){
  #regionPick.many{grid-template-columns:repeat(4,minmax(0,1fr))}
- #regionPick.many button:first-child{grid-column:span 2}
+ #regionPick.many button:first-child{grid-column:span 1}
  #regionPick.many button{padding:5px 2px;gap:4px}
  #regionPick.many img{display:none}
 }
@@ -182,4 +182,12 @@ body:has(#turntable[open]){overflow:hidden}
 }
 @media(max-width:365px){
  #frontiers.hill #shotPick:has(button:nth-child(13)) button{flex-basis:18%}
+}
+#hillLinks #loggePlan{font:inherit;color:inherit;padding:0}
+#hillLinks #loggePlan:hover{text-decoration:underline;text-underline-offset:4px}
+#frontiers.logge #focusLink{aspect-ratio:16/9}
+#frontiers.logge #shotPick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;gap:4px}
+#frontiers.logge #shotPick button{padding:7px 1px}
+@media(max-width:740px){
+ #frontiers.logge #shotPick{grid-template-columns:repeat(4,minmax(0,1fr))}
 }

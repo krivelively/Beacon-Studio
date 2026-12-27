@@ -1,4 +1,5 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import logge from './logge.js'
 import redwing from './redwing.js'
 import cascade from './cascade.js'
 import hill from './hill.js'
@@ -15,7 +16,7 @@ import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
 import vale from './vale.js'
 import homes from './homes.js'
-const studies=[...samples,...vale,...marches,hill,cascade,redwing]
+const studies=[...samples,...vale,...marches,hill,cascade,redwing,logge]
 import {store,saved,unpack} from './draft.js'
 import * as S from './scene.js'
 import {base,props} from './blocks.js'
@@ -104,7 +105,7 @@ function plan(text,label,file){
  if(!vox.length)throw Error('蓝图为空')
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
- clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===redwing.file?'L3':source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
+ clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===logge.file?'M3':source===redwing.file?'L3':source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
  $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
@@ -323,7 +324,7 @@ function wire(){
   const id=studies.find(r=>r.file===source)?.code
   if(letters[id])show('bulletin','城中公告',noticeHTML(id))
  }
- if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
+ if([...marches,logge].find(t=>t.file===source))$('#back').href='./?region='+[...marches,logge].find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
   if(modelItem){location.href='./?category=building'+(modelItem.oldtown?'&family=oldtown':modelItem.fantasy?'&family=fantasy':'')+'&homes='+$('#district').value+'#model-'+modelItem.type;return}
  const town=studies.find(t=>t.file===source)
@@ -344,7 +345,7 @@ function wire(){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
- const place=[...marches,...vale,hill,cascade,redwing].find(t=>t.file===source)
+ const place=[...marches,...vale,hill,cascade,redwing,logge].find(t=>t.file===source)
  const url=new URL('./',location)
  if(town)url.searchParams.set('category',categoryOf(town).id)
  if(town?.k!=null)url.hash='sketches'
@@ -353,7 +354,7 @@ function wire(){
   const at=Number(document.querySelector('#district').value)||0
   const current=new URL(location).searchParams.get('view')
   const special=place.views.findIndex(([v])=>/引航|两岸|湖滨|星穹/.test(v))
-  const angle=current!=='detail'?'main':place.keys?(at===0&&S.mode==='night'?'night':place.keys[at]||'court'):place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
+  const angle=current!=='detail'?'main':place.keys?(place!==logge&&at===0&&S.mode==='night'?'night':place.keys[at]||'court'):place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
   url.searchParams.set('angle',angle)
  }
  location.href=url.href};$('#project').onclick=projects;$('#lights').onclick=lights;$('#floor').onclick=floor

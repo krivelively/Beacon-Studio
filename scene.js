@@ -1,4 +1,5 @@
 import {loadResources} from './local-resources.js'
+import logge from './logge.js'
 import redwing from './redwing.js'
 import cascade from './cascade.js'
 import hill from './hill.js'
@@ -68,6 +69,13 @@ const sky=new T.Mesh(new T.SphereGeometry(1800,48,24),new T.ShaderMaterial({unif
    vec3 bay=mix(vec3(.054,.256,.317),vec3(.009,.025,.057),night);
    if(coast<1.5)col=mix(col,bay,smoothstep(.078,.19,-n.y));
    else col=mix(col,mix(vec3(.115,.173,.065),vec3(.008,.015,.027),night)*(.83+.4*fb(n.xz*250.)),smoothstep(.038,.24,-n.y));
+ }
+ if(coast>2.5){
+   // Fade the forest into a haze at the edge of an inland study.
+   float forest=fb(n.xz*53.+vec2(2.,-.5));
+   vec3 meadow=mix(vec3(.074,.124,.074),vec3(.18,.205,.110),forest);
+   vec3 ground=mix(meadow*(1.-night*.84),horizon,.27+.53*smoothstep(-.54,-.01,n.y));
+   col=mix(col,ground,smoothstep(.012,.087,-n.y));
  }
  col+=night*step(.9985,hash(floor(n.xy*380.)))*smoothstep(.02,.12,h);
  gl_FragColor=vec4(col,1.);
@@ -282,7 +290,7 @@ export function interior(h,level=0,angle=0){
 }
 export function streetView(code,idx=0,above=false){
  indoors=false
- const plan=[...vale,...marches,hill,cascade,redwing].find(a=>a.code===code)
+ const plan=[...vale,...marches,hill,cascade,redwing,logge].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
  camera.fov=plan?(above?59:plan.views[idx]?.[0]==='北关驮站'?80:headroom&&idx!==0?72:64):60
@@ -291,7 +299,8 @@ export function streetView(code,idx=0,above=false){
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
  if(code===hill.code){scene.fog.near=idx===0?520:107;scene.fog.far=idx===0?810:295}
- const broad=(code===cascade.code||code===redwing.code)&&[0,8,9].includes(idx)
+ const broad=code===logge.code?[1,2,3].includes(idx):(code===cascade.code||code===redwing.code)&&[0,8,9].includes(idx)
+ if(code===logge.code){scene.fog.near=broad?240:74;scene.fog.far=broad?955:340}
  if(code===cascade.code||code===redwing.code){
   scene.fog.near=broad?454:120;scene.fog.far=broad?1340:567
  }
@@ -303,7 +312,7 @@ export function streetView(code,idx=0,above=false){
 let village=false
 export function home(which='perspective',fit=false,study=village){
  indoors=false
- camera.fov=36;camera.updateProjectionMatrix();village=study;u.coast.value=study===cascade.code?1:study===redwing.code?2:0;tide.visible=u.coast.value===1
+ camera.fov=36;camera.updateProjectionMatrix();village=study;u.coast.value=study===logge.code?3:study===cascade.code?1:study===redwing.code?2:0;tide.visible=u.coast.value===1
  if(localSun){localSun=null;light()}
  if(fit){
   let b=new T.Box3()
@@ -420,4 +429,15 @@ export function onRoad(line,index,spring){
  ctl.target.set(a*t+spring[0]*(1-t)+.5,(b+3.5)*t+(spring[1]+4)*(1-t),c*t+spring[2]*(1-t)+.5)
  if(!localSun||localSun.distanceToSquared(ctl.target)>576){localSun=ctl.target.clone();light()}
  scene.fog.near=58;scene.fog.far=165;ctl.update();invalidate()
+}
+// A free camera for local concept models, independent of the published town catalogue.
+export function composeStudy(v,mode='day',opts={}){
+ indoors=false;localSun=null
+ const [x,y,z,ex,ey,ez,fov=44,near=100,far=640]=v
+ camera.fov=fov*(camera.aspect<.96?1.19:1)
+ camera.updateProjectionMatrix()
+ ctl.target.set(x,y,z);camera.position.set(ex,ey,ez);ctl.update()
+ u.coast.value=3;tide.visible=false
+ scene.fog.near=near;scene.fog.far=far
+ light(mode,opts);invalidate()
 }
