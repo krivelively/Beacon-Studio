@@ -1,0 +1,298 @@
+import {loadResources} from './local-resources.js'
+import marches from './marches.js'
+import vale from './vale.js'
+import * as T from 'three'
+import {OrbitControls} from './OrbitControls.js'
+import {catalog,base} from './blocks.js'
+export const key=(x,y,z)=>x*16777216+y*4096+z
+export const world=new Map()
+export let blocks,mode='day',count=0,proxies=0
+const canvas=document.querySelector('#view'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.15,3600),ctl=new OrbitControls(camera,canvas)
+ctl.enableDamping=true;ctl.dampingFactor=.14;ctl.maxPolarAngle=Math.PI*.53;ctl.minDistance=2;ctl.maxDistance=2250;ctl.zoomToCursor=true
+ctl.mouseButtons.MIDDLE=T.MOUSE.PAN
+const vec=(x,y,z)=>new T.Vector3(x,y,z)
+const keyLight=new T.DirectionalLight(0xffefc9,2.3),skyLight=new T.HemisphereLight(0xfafcff,0xcbbeb6,1.6)
+keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048)
+Object.assign(keyLight.shadow.camera,{left:-46,right:46,bottom:-46,top:46,near:1,far:250})
+keyLight.shadow.camera.updateProjectionMatrix()
+keyLight.shadow.normalBias=.035;keyLight.shadow.bias=-.00015
+scene.add(keyLight,keyLight.target,skyLight)
+const settings={
+ day:[0x5099e6,0xcce3f6,0xffedc9,3.3,0xe2edff,0xf3ddda,1.64,0x60aabd,0xffffff],
+ gold:[0x7798c9,0xffd7a2,0xffb066,3.18,0xf4e0df,0xa690b8,1.15,0xb4a7a1,0xffedd5],
+ night:[0x061633,0x49628e,0x9ac7ff,.92,0x7695dc,0x707ba0,.84,0x2f5272,0x425b85]
+}
+const color=c=>new T.Color(c)
+const u=Object.fromEntries(['zenith','horizon','ocean','cloud'].map(k=>[k,{value:color(0xffffff)}]))
+u.night={value:0}
+const noise=`
+ float hash(vec2 p) {vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+ float noise(vec2 p){vec2 i=floor(p),w=fract(p);w=w*w*(3.-2.*w);return mix(mix(hash(i),hash(i+vec2(1.,0.)),w.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),w.x),w.y);}
+ float fb(vec2 p){return .55*noise(p)+.26*noise(p*2.12)+.13*noise(p*4.25)+.06*noise(p*8.5);}
+`
+const vert=`varying vec3 v;void main(){vec4 p=modelMatrix*vec4(position,1.);v=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`
+const sky=new T.Mesh(new T.SphereGeometry(950,48,24),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:vert,fragmentShader:`
+ varying vec3 v;uniform vec3 zenith,horizon,cloud;uniform float night;${noise}
+ void main(){
+ vec3 n=normalize(v-cameraPosition);float h=max(0.,n.y);
+ vec3 col=mix(horizon,zenith,smoothstep(-.045,.21,h));
+ vec2 uv=n.xz/(h+.17)*1.7+vec2(2.4,1.);
+ float f=fb(uv*1.38);
+ col=mix(col,cloud,smoothstep(.52,.74,f)*smoothstep(-.02,.1,h)*.92);
+ col+=night*step(.9985,hash(floor(n.xy*380.)))*smoothstep(.02,.12,h);
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`}))
+sky.renderOrder=-10;scene.add(sky)
+const mirror=new T.PerspectiveCamera(),rt=new T.WebGLRenderTarget(832,512,{depthBuffer:true})
+u.refl={value:rt.texture};u.pv={value:new T.Matrix4()}
+const lake=new T.Mesh(new T.PlaneGeometry(1450,1450),new T.ShaderMaterial({uniforms:u,vertexShader:vert,fragmentShader:`
+ varying vec3 v;uniform vec3 horizon,ocean;uniform float night;uniform sampler2D refl;uniform mat4 pv;${noise}
+ void main(){
+ vec2 p=v.xz;float d=length(p);float a=noise(p*vec2(.56,3.2));float b=fb(p*.21);
+ float coast=smoothstep(22.,43.,d);
+ vec3 col=mix(ocean*.64,ocean,coast*.8+b*.33);
+ col=mix(col,horizon,smoothstep(46.,320.,d)*.96+.04*a);
+ vec4 ndc=pv*vec4(v,1.);
+ vec2 uv=ndc.xy/ndc.w*.5+.5;
+ uv.y+=.028*(a-.5)+.016*(b-.5);
+ vec4 reflected=texture2D(refl,uv);
+ if(abs(uv.x-.5)<.499 && abs(uv.y-.5)<.499)col=mix(col,reflected.rgb,.46*reflected.a);
+ 
+ col+=smoothstep(.77,.9,a*.78+b*.22)*.18*(1.-night*.92)*(1.-smoothstep(36.,94.,d));
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`}))
+lake.rotation.x=-Math.PI/2;lake.position.y=-.54;scene.add(lake)
+scene.fog=new T.Fog(0xe6efff,110,250)
+const sunset={value:0},solar={dir:-32,level:38,power:1,shadow:true}
+let extent=46,mat,mesh,glows,faceIndex=[],ordered=[],dirty=true,center=vec(0,15,0),dist=105,top=Infinity,lastTime=0
+export function invalidate(){dirty=true}
+ctl.addEventListener('change',invalidate)
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate()
+}
+new ResizeObserver(resize).observe(canvas)
+function frame(){
+ requestAnimationFrame(frame);ctl.update()
+ if(dirty){
+  sky.position.copy(camera.position)
+  mirror.copy(camera);mirror.position.y=2*lake.position.y-camera.position.y
+  mirror.up.set(0,-1,0);mirror.lookAt(ctl.target.x,2*lake.position.y-ctl.target.y,ctl.target.z);mirror.updateMatrixWorld()
+  u.pv.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+  sky.visible=lake.visible=false
+  renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.render(scene,mirror);renderer.setRenderTarget(null)
+  sky.visible=lake.visible=true;renderer.render(scene,camera);dirty=false
+ }
+}
+export function light(type=mode,opts={}){
+ mode=type;Object.assign(solar,opts)
+ const [a,b,c,d,e,f,g,h,i]=settings[type]
+ u.zenith.value.set(a);u.horizon.value.set(b);u.ocean.value.set(h);u.cloud.value.set(i)
+ u.night.value=type==='night'?1:0;sunset.value=type==='night'?1:type==='gold'?.5:0
+ keyLight.color.set(c);skyLight.color.set(e);skyLight.groundColor.set(f)
+ keyLight.intensity=d*solar.power;skyLight.intensity=g*solar.power
+ const az=solar.dir*Math.PI/180,alt=(type==='gold'?Math.max(7,solar.level-29):solar.level)*Math.PI/180
+ keyLight.position.set(-Math.sin(az)*Math.cos(alt),Math.sin(alt),Math.cos(az)*Math.cos(alt)).multiplyScalar(Math.max(115,extent*2)).add(center)
+ keyLight.target.position.copy(center);keyLight.castShadow=solar.shadow
+ if(mat)mat.needsUpdate=true
+ if(glows)glows.material.opacity=type==='night'?.83:type==='gold'?.49:.15
+ renderer.shadowMap.needsUpdate=true;scene.fog.color.set(b);invalidate()
+}
+export async function init(){
+ const {data,atlas}=await loadResources()
+ blocks=catalog(data,atlas)
+ const tex=new T.Texture(atlas);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapLinearFilter;tex.anisotropy=4;tex.needsUpdate=true
+ mat=new T.MeshLambertMaterial({map:tex,alphaTest:.22,vertexColors:true,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.sunset=sunset
+  shader.vertexShader='attribute vec2 glow; varying vec2 lamp;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lamp=glow;')
+  shader.fragmentShader='uniform float sunset; varying vec2 lamp;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight += lamp.x*diffuseColor.rgb*vec3(1.35,.98,.64)*(1.+sunset*1.65);
+    outgoingLight += lamp.y*diffuseColor.rgb*vec3(1.,.43,.12)*(.2+sunset*1.7);
+    #include <opaque_fragment>`)
+ }
+ resize();light();frame()
+}
+const entry=k=>world.get(k)?.m
+export function place(x,y,z,id){
+ let k=key(x,y,z)
+ if(!id||base(id)==='minecraft:air')world.delete(k)
+ else world.set(k,{x,y,z,id,m:blocks.get(id)})
+}
+function dispose(o){if(o){scene.remove(o);o.geometry.dispose()}}
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64
+const ctx=glowCanvas.getContext('2d'),rad=ctx.createRadialGradient(32,32,0,32,32,32)
+rad.addColorStop(0,'#ffcb77dd');rad.addColorStop(.25,'#ff9c412a');rad.addColorStop(1,'#ff9c4100');ctx.fillStyle=rad;ctx.fillRect(0,0,64,64)
+const glowMap=new T.CanvasTexture(glowCanvas)
+export function rebuild(limit=top){
+ top=limit;dispose(mesh);dispose(glows);if(glows)glows.material.dispose()
+ const vox=new Map(),lamps=[],warm=new Map()
+ ordered=[];faceIndex=[];proxies=0
+ for(let [k,b] of world)if(b.y<=top){vox.set(k,b.m);ordered.push(b);if(b.m.special)proxies++
+  if(b.m.lit){
+   lamps.push(b.x+.5,b.y+.5,b.z+.5)
+   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let t=-3;t<=3;t++){
+    let a=key(b.x+i,b.y+j,b.z+t),l=1-Math.sqrt(i*i+j*j+t*t)/4
+    if(l>0)warm.set(a,Math.max(warm.get(a)||0,l))
+   }
+  }
+ }
+ const visible=[],large=ordered.length>65000
+ const baseY=new Map()
+ if(large) for(const {x,y,z} of ordered){
+  const k=x*4096+z
+  if(y<(baseY.get(k)??Infinity))baseY.set(k,y)
+ }
+ for(let i=0;i<ordered.length;i++){
+  const {x,y,z,m}=ordered[i]
+  for(let f of m.faces){
+   if(large&&f.cull?.[1]===-1&&y===baseY.get(x*4096+z))continue
+   if(f.cull){
+    const near=vox.get(key(x+f.cull[0],y+f.cull[1],z+f.cull[2]))
+    if(near&&(near.full||near===m&&/leaves|glass|water|ice/.test(m.id)))continue
+   }
+   visible.push(f);faceIndex.push(i)
+  }
+ }
+ const size=visible.length,geo=new T.BufferGeometry(),idx=new Uint32Array(size*6)
+ const attr=(name,n,Type=Float32Array)=>{let arr=new Type(size*4*n);geo.setAttribute(name,new T.BufferAttribute(arr,n,Type!==Float32Array));return arr}
+ const pos=attr('position',3),norm=attr('normal',3,Int8Array),uv=attr('uv',2),col=attr('color',3,Uint8Array),glow=attr('glow',2,Uint8Array)
+ for(let i=0;i<size;i++){
+  const {x,y,z,m}=ordered[faceIndex[i]],f=visible[i],n=f.normal,t=f.tint,k=key(x,y,z)
+  const step=key(Math.round(n[0]),Math.round(n[1]),Math.round(n[2])),outer=k+step
+  for(let j=0;j<4;j++){
+   let vi=4*i+j,a=vi*3,d=vi*2,q=f.coords[j]
+   pos[a]=x+q[0];pos[a+1]=y+q[1];pos[a+2]=z+q[2]
+   norm[a]=Math.round(127*n[0]);norm[a+1]=Math.round(127*n[1]);norm[a+2]=Math.round(127*n[2]);uv.set(f.uv[j],d)
+   let ao=1
+   if(f.cull&&m.full){
+    const u=n[0]?4096:16777216,v=n[2]?4096:1
+    const du=q[n[0]?1:0]<.5?-u:u,dv=q[n[2]?1:2]<.5?-v:v
+    ao-=.16*((vox.get(outer+du)?.full?1:0)+(vox.get(outer+dv)?.full?1:0)+(vox.get(outer+du+dv)?.full?1:0))
+   }
+   if(n[1]<-.2)ao*=.78
+   col[a]=Math.min(255,t[0]*ao*255);col[a+1]=Math.min(255,t[1]*ao*255);col[a+2]=Math.min(255,t[2]*ao*255)
+   glow[d]=m.lit?255:0;let lightSum=0
+   if(warm.has(k)){
+    const x0=x+Math.round(q[0]),y0=y+Math.round(q[1]),z0=z+Math.round(q[2])
+    for(let b=0;b<8;b++)lightSum+=warm.get(key(x0-(b&1),y0-(b>>1&1),z0-(b>>2)))||0
+   }
+   glow[d+1]=lightSum*255/8
+  }
+  let a=i*4;idx.set([a,a+1,a+2,a,a+2,a+3],i*6)
+ }
+ geo.setIndex(new T.BufferAttribute(idx,1));geo.computeBoundingSphere()
+ mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh)
+ let lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lamps,3))
+ glows=new T.Points(lg,new T.PointsMaterial({map:glowMap,size:6,color:0xffb86d,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ scene.add(glows);count=ordered.length;light()
+}
+function frameStudy(direction){
+ const n=direction.clone().normalize(),up=vec(0,1,0).projectOnPlane(n).normalize(),right=up.clone().cross(n)
+ const ui=document.querySelector('header').getBoundingClientRect().height>0
+ const fy=1/Math.tan(camera.fov*Math.PI/360), hi=fy/.91,lo=fy/(ui?.67:.91),fx=fy/(.89*camera.aspect)
+ let a=-Infinity,b=-Infinity,c=-Infinity
+ for(const {x,y,z} of world.values()){
+  const depth=(x+.5)*n.x+(y+.5)*n.y+(z+.5)*n.z
+  const v=(x+.5)*up.x+(y+.5)*up.y+(z+.5)*up.z
+  const h=(x+.5)*right.x+(y+.5)*right.y+(z+.5)*right.z
+  a=Math.max(a,depth+hi*v);b=Math.max(b,depth-lo*v);c=Math.max(c,depth+fx*Math.abs(h))
+ }
+ const dy=(a-b)/(hi+lo),distance=Math.max(a-hi*dy,c)+3
+ ctl.target.copy(up).multiplyScalar(dy)
+ camera.position.copy(ctl.target).addScaledVector(n,distance)
+ scene.fog.near=distance+extent;scene.fog.far=distance+2.4*extent+90
+}
+const streets={
+ A1:[-3,10,-6, 5,5,18],A2:[0,8,-5, 3,5,18],A3:[-9,6,-6, -1,5,19],
+ B1:[0,10,-6, -3,5,14],B2:[0,8,-4, -1,5,21],B3:[12,6,-5, 0,4,13],
+ C1:[0,10,-2, 1,4,18],C2:[0,6,-4, 0,4,14],C3:[-1,7,-8, 9,5,15]
+}
+export function streetView(code,idx=0,above=false){
+ const plan=[...vale,...marches].find(a=>a.code===code)
+ const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
+ const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3|E1)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
+ camera.fov=plan?(above?59:headroom?72:64):60
+ if(plan?.region && camera.aspect<1.1)camera.fov=Math.min(95,camera.fov+16)
+ camera.updateProjectionMatrix()
+ scene.fog.near=above?95:64;scene.fog.far=above?260:190
+ ctl.target.set(...v.slice(0,3));camera.position.set(...v.slice(3));ctl.update();invalidate()
+}
+let village=false
+export function home(which='perspective',fit=false,study=village){
+ camera.fov=36;camera.updateProjectionMatrix();village=study
+ if(fit){
+  let b=new T.Box3()
+  for(let {x,y,z} of world.values())b.expandByPoint(vec(x,y,z))
+  if(!world.size)b.set(vec(-2,0,-2),vec(2,3,2))
+  center=b.getCenter(vec(0,0,0));let size=b.getSize(vec())
+  center.y-=size.y*.07
+  dist=Math.max(12,Math.max(size.y*1.03+size.z*.26,size.x*1.28/camera.aspect)*1.68)
+  if(size.y>45&&size.x<70){dist=Math.max(136,121/camera.aspect)*(canvas.clientHeight<680?1.08:1);center.set(0,19,1)}
+  if(size.x>85&&size.y>40){dist=Math.max(130,124/camera.aspect);center.set(0,22,2)}
+  if(village){dist=Math.max(116,147/camera.aspect)*(size.x<72?.92:1);center.set(0,4,0)}
+  extent=Math.max(46,Math.ceil(.68*Math.max(size.x,size.z)))
+  const e=extent,sc=keyLight.shadow.camera
+  Object.assign(sc,{left:-e,right:e,bottom:-e,top:e,far:Math.max(250,4*e)})
+  sc.updateProjectionMatrix()
+  scene.fog.near=village?144:110
+  lake.position.y=Math.min(-.54,b.min.y< -3?b.min.y-1:-.54)
+  light()
+ }
+ ctl.target.copy(center)
+ let p={perspective:[-.42,.175,1],front:[0,.06,1],side:[1,.1,0],top:[0,1,.001],detail:[-.4,.03,1]}[which]
+ if(village&&which==='perspective')p=extent>115?[-.28,1.26,1]:[-.43,.81,1]
+ if(village&&which==='detail')ctl.target.set(0,7,0)
+ if(which==='detail'&&center.y>10){ctl.target.set(-2,14,7)}
+ camera.position.copy(ctl.target).addScaledVector(vec(...p).normalize(),which==='detail'?(village?48:Math.min(35,dist*.66)):village&&which==='top'?dist*1.15:dist)
+ if(village&&which!=='detail'){if(extent>115&&camera.aspect<.85){camera.fov=65;camera.updateProjectionMatrix()}frameStudy(vec(...p))}
+ ctl.update();invalidate()
+}
+const line=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.02,1.02,1.02)),new T.LineBasicMaterial({color:0xfff1b3,transparent:true,opacity:.98,depthTest:false}))
+line.visible=false;line.renderOrder=10;scene.add(line)
+const ray=new T.Raycaster()
+export function hit(e){
+ let b=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.x)/b.width*2-1,y:1-2*(e.clientY-b.y)/b.height},camera)
+ const res=mesh&&ray.intersectObject(mesh,false)[0]
+ if(!res)return null
+ let v=ordered[faceIndex[Math.floor(res.faceIndex/2)]],n=res.face.normal.clone()
+ if(n.dot(ray.ray.direction)>0)n.negate()
+ let max=Math.max(...n.toArray().map(Math.abs)),axis=n.toArray().findIndex(a=>Math.abs(a)===max)
+ let d=[0,0,0];d[axis]=Math.sign(n.getComponent(axis))
+ return {...v,d}
+}
+export function highlight(b){
+ line.visible=!!b;if(b)line.position.set(b.x+.5,b.y+.5,b.z+.5);invalidate()
+}
+export function snapshot(){
+ highlight(null);renderer.render(scene,camera);return canvas.toDataURL()
+}
+export function layer(){return top}
+export function orbit(on){ctl.enableRotate=on;ctl.mouseButtons.LEFT=on?T.MOUSE.ROTATE:null}
+export function azimuth(){return ctl.getAzimuthalAngle()}
+export function grid(show){
+ if(!scene.userData.grid){
+  let grid=new T.GridHelper(100,100,0x0d5552,0x39777d);grid.position.y=1.016;grid.material.transparent=true;grid.material.opacity=.28
+  scene.userData.grid=grid;scene.add(grid)
+ }
+ scene.userData.grid.visible=show;invalidate()
+}
+
+
+export function portrait(item){
+ const d=Math.max(26,item.top*1.22+7,25/camera.aspect)
+ const dy=Math.max(5,d*.29)
+ ctl.target.set(.5,item.top*.46,.5)
+ camera.fov=50;camera.updateProjectionMatrix()
+ camera.position.copy(ctl.target).add(vec(-Math.sin(item.rot*Math.PI/2-.55*item.side)*d,dy,Math.cos(item.rot*Math.PI/2-.55*item.side)*d))
+ scene.fog.near=d+30;scene.fog.far=d+160
+ ctl.update();invalidate()
+}
+
+
+

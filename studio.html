@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>灯塔沙盘 · 建筑工作室</title>
+<link rel="stylesheet" href="./style.css"><link rel="icon" href="./mark.svg"><script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script src="./lucide.min.js"></script><link rel="stylesheet" href="./welcome.css"><script src="./jszip.min.js"></script></head>
+<body><canvas id="view"></canvas>
+<header>
+<div class="brand"><img src="./mark.svg" width="34"><b>灯塔沙盘</b></div><i class="sep"></i>
+<button id="project" class="text"><span id="name">海风铜钟</span><i data-lucide="chevron-down"></i></button>
+<button id="gallery" class="text"><i data-lucide="map"></i><span>聚落图鉴</span></button>
+<div class="gap"></div>
+<button id="undo" title="撤销 Ctrl+Z" disabled><i data-lucide="undo-2"></i></button><button id="redo" title="重做 Ctrl+Y" disabled><i data-lucide="redo-2"></i></button>
+<i class="sep"></i>
+<button id="lights" class="text"><i data-lucide="sun"></i><span>光影</span></button>
+<button id="shot" class="text" title="导出无界面截图"><i data-lucide="camera"></i><span>截图</span></button>
+<button id="save" class="text primary"><i data-lucide="download"></i><span>导出蓝图</span></button>
+</header>
+<div id="tools" class="card">
+<button data-mode="view" class="active" title="环绕查看 V"><i data-lucide="orbit"></i></button>
+<button data-mode="add" title="放置方块 B"><i data-lucide="box"></i></button>
+<button data-mode="fill" title="两点填充 F"><i data-lucide="box-select"></i></button>
+<button data-mode="erase" title="移除方块 E"><i data-lucide="eraser"></i></button>
+<button data-mode="pick" title="吸取方块 I"><i data-lucide="pipette"></i></button>
+<hr>
+<button id="floor" title="高度剖切"><i data-lucide="layers-3"></i></button>
+<button id="grid" title="地面网格 G"><i data-lucide="grid-3x3"></i></button>
+</div>
+<div class="card" id="views"><select id="district" aria-label="地标导航" hidden></select>
+<button title="全景复位 R" data-view="perspective" class="active"><i data-lucide="box"></i>透视</button>
+<button title="正面" data-view="front">正面</button><button data-view="side">侧面</button><button data-view="top">俯视</button>
+<button data-view="detail">近景</button></div>
+<div id="right" class="card">
+<button id="home" title="回到全景 R"><i data-lucide="scan"></i></button>
+<button id="fullscreen" title="全屏"><i data-lucide="expand"></i></button>
+<button id="help" title="操作帮助"><i data-lucide="circle-help"></i></button></div>
+<div id="tray" class="card"></div>
+<footer><span><i data-lucide="box"></i><strong id="count">0</strong> 方块</span><span id="dims"></span><div class="gap"></div><span id="hint">左键旋转　右键平移　滚轮缩放</span><div class="gap"></div><span class="version"><em></em>Java 1.21.1</span></footer>
+<aside id="panel" class="card" hidden></aside>
+<div id="notify" hidden></div><div id="loader"><div class="welcome">
+<img src="./mark.svg" width="42" alt="">
+<h1>灯塔沙盘</h1>
+<div id="chooseAssets" hidden>
+<h2>载入 1.21.1 方块材质</h2>
+<p>选择你自己的 Minecraft Java 版客户端。浏览器会在本机读取模型与材质，文件不会上传，也不会运行其中的程序。</p>
+<code>.minecraft / versions / 1.21.1 / 1.21.1.jar</code>
+<p>使用 NeoForge 时，选择对应的 1.21.1 游戏客户端或完整资源 JAR。加载器安装包无法提供全部材质。</p>
+<input type="file" accept=".jar,.zip" hidden id="localFile">
+<button class="primary" id="loadJar">选择本地 JAR 文件</button>
+<label><input id="keepLocal" type="checkbox"> 在这个浏览器记住材质和模型</label>
+</div>
+<div id="loadStatus" role="status">正在初始化 WebGL…</div>
+<a id="back" href="./">← 返回聚落图鉴</a>
+</div></div>
+<input type="file" accept=".plan,.txt" id="file" hidden>
+<script type="module">
+import('./app.js').catch(()=>{document.querySelector('#loadStatus').textContent='无法初始化三维画面。请开启 WebGL 2 硬件加速，或换用新版桌面浏览器。'})
+</script></body></html>

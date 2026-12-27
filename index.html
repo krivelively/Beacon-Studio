@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>灯塔沙盘 · 中世纪聚落图鉴</title><link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f3;color:#203b3b;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header{background:white;border-bottom:1px solid #d5e3e3}nav,main{margin:auto;width:min(94%,1550px)}nav,.bar,.pick,.name{display:flex;align-items:center}nav{height:62px;gap:10px}nav strong{font-size:18px}nav span{border-left:1px solid #cdd; margin-left:7px;padding-left:17px;color:#617777}
+a{color:inherit;text-decoration:none}nav a{margin-left:auto;color:#167b6e;font-weight:600}
+.bar{justify-content:space-between;margin:26px 0 18px;gap:15px;flex-wrap:wrap}h1{font-size:26px;letter-spacing:1px;margin:0}.pick{padding:4px;background:#fff;border:1px solid #d8e6e3;border-radius:12px;flex-wrap:wrap;gap:3px}
+button{border:0;font:inherit;background:transparent;padding:6px 17px;color:#47605d;cursor:pointer;border-radius:8px}button:hover{background:#dcefeb}button.on{background:#116f66;color:white}
+#vale,#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px}
+article{position:relative;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 3px 10px #244b4910;transition:transform .2s}
+article:hover{transform:translateY(-3px)}article img{width:100%;height:auto;display:block;background:#b0dae4}
+.badge{position:absolute;top:12px;left:12px;border-radius:6px;padding:4px 9px;background:#ffffffed;font-weight:500;font-size:12px}
+section{padding:12px 16px 16px}.name{gap:9px;font-size:18px;font-weight:600}.name small{font-size:13px;color:#107668;font-weight:500}.name b{margin-left:auto;color:#218072;font-size:19px}
+p{margin:5px 0 0;color:#5c716f;font-size:13px}footer{font-size:12px;text-align:center;color:#627f7a;margin:20px auto}
+@media(max-width:940px){#vale,#cards{grid-template-columns:repeat(2,1fr);gap:14px}.bar{margin:16px 0}button{padding:5px 10px}}
+@media(max-width:620px){#vale,#cards{grid-template-columns:1fr}h1{font-size:22px}nav span{display:none}nav{height:52px}}
+#vale{margin-bottom:25px}
+#vale img{aspect-ratio:1220/850}
+#vale .badge{background:#113d39de;color:white;backdrop-filter:blur(8px)}
+#vale .name{font-size:21px}#vale section{padding:16px 19px}
+#vale p{font-size:14px}
+#tour{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:12px 0 35px}
+#tour a{padding:8px 16px;border-radius:9px;background:#fff;color:#126f65;border:1px solid #cee2df}
+#tour a:hover{background:#116f66;color:white}#tour strong{margin-right:8px}
+details{border-top:1px solid #cfdfdc;padding:17px 0}
+summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
+
+#models,#farms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 30px}
+#farms{grid-template-columns:repeat(3,minmax(0,1fr))}
+#models img{aspect-ratio:680/640}
+#models .context{display:block;border-top:1px solid #edf2f0;padding:10px 16px;font-size:13px;color:#116f66}
+.context:hover{background:#e3f1ef}
+#housing,#agriculture{scroll-margin-top:16px}
+@media(max-width:950px){#models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#farms{grid-template-columns:1fr}#models{gap:9px}#models .name{font-size:15px}#models section,#models .context{padding:9px}#models .badge{padding:2px 5px;top:6px;left:6px}#models p{font-size:12px}}
+</style><link rel="stylesheet" href="./frontiers.css"></head><body>
+<header><nav><img src="mark.svg" width="32"><strong>灯塔沙盘</strong><span>聚落图鉴</span><a href="./studio.html">三维工作台 ↗</a></nav></header>
+<main><div id="frontiers">
+<div class="bar">
+<div><h1>四境庄园</h1><p>海岸、高山、河谷、盆地　·　12 张新蓝图</p></div>
+<div class="pick" role="group" aria-label="聚落规模" id="scalePick"></div>
+</div>
+<div class="front-grid">
+ <div class="front-display">
+  <a id="focusLink" title="从这个角度进入三维沙盘"><img id="focusPic" fetchpriority="high" alt=""><span id="heroData"></span></a>
+  <div class="pick" role="group" aria-label="预览角度" id="shotPick"></div>
+ </div>
+ <div class="front-list">
+  <div id="regionPick" role="group" aria-label="选择地形"></div>
+  <div class="front-info" aria-live="polite">
+   <h2 id="heroLabel"></h2><p id="heroText"></p><a id="go3d">进入三维沙盘　↗</a>
+  </div>
+ </div>
+</div>
+<details><summary>更多地标与住宅机位</summary><div id="moreViews"></div></details>
+</div>
+<script>if(new URLSearchParams(location.search).has("study")||new URLSearchParams(location.search).has("model"))location.replace("./studio.html"+location.search)</script><script type="module" src="./frontiers.js"></script>
+<div class="bar"><div><h1>银杉河谷</h1><p>从山麓村舍到河港城墙，沿着河道看三种聚落尺度。</p></div>
+<div class="pick" id="valleyAngles"><button class="on">鸟瞰</button><button>街景</button></div></div>
+<div id="vale"></div><div id="tour"><strong>地标直达</strong></div>
+<div id="housing" class="bar"><div><h1>民居房型</h1><p>打开单栋可旋转、改建和导出。点击「在聚落中看」查看它和街道的关系。</p></div><div id="family" class="pick" role="group" aria-label="民居分区"></div></div>
+<div id="models"></div>
+<div id="agriculture" class="bar"><div><h1>田地与农庄</h1><p>25 个生产地块，沿村路、麦场和城门外的运粮路分布。</p></div></div>
+<div id="farms"></div>
+<details><summary>早期风格小样 · 9 组</summary><div class="bar"><h2>单元设计</h2><div class="pick" id="k"></div><div class="pick" id="s"></div><div class="pick" id="angles" role="group" aria-label="预览角度"><button aria-pressed="true" class="on">街景</button><button aria-pressed="false">鸟瞰</button></div></div>
+<div id="cards"></div></details>
+<footer>Java 1.21.1　·　三维工作台会在浏览器内读取本机客户端资源。<br>非官方 Minecraft 项目，与 Mojang 和 Microsoft 无隶属关系，未获其认可。</footer></main>
+<script type="module">
+import rows from './studies.js'
+import valley from './vale.js'
+import homes from './homes.js'
+function filterHomes(map){
+ document.querySelector('#models').innerHTML=homes.filter(item=>!map||Number(item.code[1])===map).map(item=>{
+ const district=valley[Number(item.code[1])-1]
+ return `<article><a href="./studio.html?model=${item.type}"><img loading="lazy" src="./home-${item.type}.webp" alt="${item.name}"><div class="badge">${district.name}</div><section><div class="name">${item.name}<b>↗</b></div><p>${item.note}</p></section></a><a class="context" href="./studio.html?study=${district.code}&spot=${item.spot}&view=detail">在聚落中看 · ${item.use} ↗</a></article>`
+ }).join('')
+ document.querySelectorAll('#family button').forEach((btn,i)=>{btn.classList.toggle('on',i===map);btn.setAttribute('aria-pressed',i===map)})
+}
+;['全部 16', '银杉村 4','河湾部落 5','银冠城 7'].forEach((text,i)=>{
+ const b=document.createElement('button');b.textContent=text;b.onclick=()=>filterHomes(i);document.querySelector('#family').append(b)
+})
+filterHomes(0)
+const farms=['南坡麦田','西溪粮田','南门外田庄']
+document.querySelector('#farms').innerHTML=valley.map(({views,name,code},i)=>`<article><a href="./studio.html?study=${code}&spot=${views.findIndex(v=>v[0]===farms[i])}&view=detail"><img loading="lazy" src="./${code}-farm.webp" width="1220" height="850" alt="${farms[i]}"><section><div class="name">${farms[i]}<small>${name}</small><b>↗</b></div><p>${['麦田、菜畦和果树沿南坡分层排列。','风车上游种麦，西岸围出牧草地，药圃在北边。','运粮路通向南门，西侧是麦田与甜菜，东侧是果园和牧草地。'][i]}</p></section></a></article>`).join('')
+for(const [name,id] of [['民居房型','housing'],['田地分区','agriculture']]){
+ const a=document.createElement('a');a.href='#'+id;a.textContent=name+' ↓';document.querySelector('#tour').append(a)
+}
+const placards=['白桦庄园下是木顶农舍、砖炉面包房和低檐料棚。','交梁长屋俯瞰火塘，河边分布着木梯粮仓与晾晒作坊。','四门围合十二个街区，商会、学院和冒险者公会各占一处。']
+function showVale(street){
+ document.querySelector('#vale').innerHTML=valley.map(({name,plots,buildings,code,heights},i)=>
+ `<article><a href="./studio.html?study=${code}${street?'&view=detail':''}"><img loading="lazy" alt="${name}" src="./${code}-${street?'street':'main'}.webp"><div class="badge">${plots.length} 单元　/　${buildings} 栋</div><section><div class="name">${name}<small>地坪高差 ${heights[1]-heights[0]} 格</small><b>↗</b></div><p>${placards[i]}</p></section></a></article>`).join('')
+ document.querySelectorAll('#valleyAngles button').forEach((b,i)=>{b.classList.toggle('on',i===Number(street));b.setAttribute('aria-pressed',i===Number(street));b.onclick=()=>showVale(Boolean(i))})
+}
+showVale(false)
+for(let [map,spot] of [[0,0],[0,1],[1,1],[2,2],[2,0],[2,1],[2,11],[2,3]]){
+ const b=document.createElement('a');b.textContent=valley[map].views[spot][0]
+ b.href='./studio.html?study='+valley[map].code+'&spot='+spot+'&view=detail';document.querySelector('#tour').append(b)
+}
+const styles=['写实欧洲','日式幻想','黑暗奇幻'],types=['城镇','部落','村庄']
+const state={s:-1,k:-1}
+let street=true
+const angles=document.querySelectorAll('#angles button')
+angles.forEach((btn,i)=>btn.onclick=()=>{
+ street=i===0
+ angles.forEach(b=>{b.classList.toggle('on',btn===b);b.setAttribute('aria-pressed',String(btn===b))})
+ render()
+})
+function render(){
+ document.querySelector('#cards').innerHTML=rows.filter(r=>Object.keys(state).every(k=>state[k]<0||r[k]===state[k])).map(r=>
+ '<article><a href="./studio.html?study='+r.code+(street?'&view=detail':'')+'" title="进入沙盘 · '+r.count.toLocaleString()+' 个方块"><img loading="lazy" src="./'+(street?'street-':'')+r.code+'.webp" width="1120" height="810" alt="'+r.name+'"><div class="badge">'+r.code+'　'+styles[r.s]+'</div><section><div class="name">'+r.name+'<small>'+types[r.k]+'</small><b>↗</b></div><p>'+r.note+'</p></section></a></article>').join('')
+}
+for(let [id,arr] of [['k',types],['s',styles]]){
+ const el=document.getElementById(id)
+ ;[id==='k'?'全部聚落':'全部风格',...arr].forEach((n,j)=>{
+  const b=document.createElement('button');b.textContent=n;el.append(b);b.classList.toggle('on',!j)
+  b.onclick=()=>{state[id]=j-1;for(let c of el.children)c.classList.toggle('on',c===b);render()}
+ })
+}
+render()
+</script></body></html>
+

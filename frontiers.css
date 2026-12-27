@@ -1,0 +1,44 @@
+#frontiers{padding-bottom:22px;border-bottom:1px solid #caddd9}
+.front-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(306px,1fr);align-items:stretch;gap:clamp(16px,2vw,34px)}
+.front-display{min-width:0;display:flex;flex-direction:column;gap:12px}
+#focusLink{display:flex;flex:1;position:relative;min-height:0;overflow:hidden;background:#c9dbdc;border-radius:16px;aspect-ratio:1220/850}
+#focusPic{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+#heroData{position:absolute;bottom:14px;right:15px;font-size:12px;letter-spacing:.5px;background:#0c332fcc;padding:5px 10px;color:#fff;border-radius:6px}
+#shotPick{align-self:center;justify-content:center}
+.front-list{display:flex;flex-direction:column;min-width:0;gap:10px}
+#regionPick{display:grid;grid-template-rows:repeat(4,1fr);gap:9px;flex:1}
+button.regionRow{border-radius:12px;background:#fff;box-shadow:0 2px 8px #244b4908;text-align:left;display:flex;align-items:center;gap:16px;padding:7px 16px 7px 7px;border:2px solid transparent;min-width:0;color:#27433e}
+.regionRow[aria-pressed=true]{border-color:#167a6d;background:#fafffe}
+.regionRow:hover{background:#dcefeb}
+.regionRow img{display:block;width:37%;max-width:165px;aspect-ratio:1.55;object-fit:cover;border-radius:6px}
+.regionRow small,.regionRow em{display:block;font-size:12px;color:#63847c;font-style:normal}
+.regionRow strong{font-size:17px}
+.turn{margin-left:auto;color:#107668;font-size:24px}
+.front-info{padding:6px 0 0}
+.front-info h2{font-size:25px;margin:0}
+.front-info p{margin:3px 0 13px;min-height:3.2em;font-size:14px}
+#go3d{background:#106c60;display:block;padding:11px 15px;border-radius:9px;color:white;text-align:center;font-weight:600;letter-spacing:.5px}
+#go3d:hover{background:#08584d}
+#frontiers details{margin-top:15px;border:0;padding:6px 0 0}
+#frontiers summary{font-size:14px;font-weight:600;color:#116f66}
+#moreViews{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+#moreViews a{padding:3px 0;color:#286c60;border-bottom:1px dotted #7eaaa1}
+#moreViews a:hover{color:#053d38;border-color:#053d38}
+@media(max-width:1150px){.front-grid{grid-template-columns:minmax(0,1.75fr) minmax(274px,1fr);gap:15px}.regionRow img{width:34%}.regionRow strong{font-size:16px}.front-info h2{font-size:21px}.front-info p{font-size:13px}button.regionRow{gap:12px;padding:4px 10px 4px 4px}.regionRow small{display:none}#shotPick button{padding:5px 10px}}
+@media(max-width:900px){
+ .front-grid{display:flex;flex-direction:column}.front-list{display:contents}
+ .front-display{order:2}#regionPick{order:1;grid-template-columns:repeat(4,1fr);grid-template-rows:none;gap:6px}
+ .front-info{order:3;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:0}
+ #go3d{grid-row:1/3;grid-column:2}.front-info p{margin:0;min-height:0}
+ .regionRow .turn,.regionRow em{display:none}.regionRow small{display:block}
+ button.regionRow{justify-content:center;padding:5px;gap:7px}.regionRow strong{font-size:14px}
+ #focusLink{flex:auto}
+}
+@media(max-width:650px){
+ #frontiers .bar{gap:10px;margin:16px 0 10px}
+ #frontiers button{font-size:13px}#scalePick{flex:1 0 100%;justify-content:space-between}
+ #scalePick button{flex:1;padding:5px 0}
+ .front-grid{gap:10px}#shotPick{gap:2px;width:100%}#shotPick button{padding:5px 2px;flex:1;font-size:12px;white-space:nowrap}
+ .regionRow img{display:none}.regionRow strong{font-size:13px}.regionRow small{font-size:11px}.regionRow{text-align:center!important}
+ .front-info h2{font-size:19px}.front-info p{grid-column:1/3;margin-top:7px}#go3d{grid-row:1;padding:7px 10px;font-size:13px}#heroData{font-size:10px;bottom:8px;right:8px}
+}

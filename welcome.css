@@ -1,0 +1,10 @@
+#loader{background:linear-gradient(115deg,#081e2877,#0a3b407d),url("./E3-court.webp") center / cover;overflow:auto;padding:20px;align-content:safe center}
+.welcome{width:min(100%,435px);background:#f9fcfa;border-radius:18px;padding:32px;color:#25443f;box-shadow:0 10px 50px #00282244}
+.welcome h1{font-size:20px;display:inline;margin:0 12px;vertical-align:middle}.welcome img{vertical-align:middle}
+.welcome h2{font-size:23px;margin:24px 0 8px}
+.welcome p{color:#4a6261;line-height:1.7;font-size:14px;user-select:text;margin:10px 0}
+.welcome code{display:block;color:#1b5b4d;background:#e4f0eb;padding:10px;user-select:all;font-size:13px;overflow-wrap:anywhere;border-radius:7px}
+.welcome button{width:100%;margin:12px 0;height:44px}.welcome label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.welcome input{accent-color:#007d68}.welcome a{display:inline-block;color:#126858;text-decoration:none;margin-top:16px}
+#loadStatus{margin-top:15px;font-size:13px;color:#466664}
+@media(max-width:500px){.welcome{padding:21px}#loader{padding:13px}}
