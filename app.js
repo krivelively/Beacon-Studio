@@ -1,4 +1,6 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import rooms from './rooms.js'
+import roomSet from './chambers.js'
 import routes from './ways.js'
 import marches from './marches.js'
 import {letters,noticeHTML} from './bulletins.js'
@@ -96,17 +98,19 @@ function plan(text,label,file){
  const total=vox.length;vox.length=0
  clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
- $('#walk').hidden=true
+ $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
  const jump=$('#district')
  jump.hidden=!picked?.views
  jump.innerHTML='<option value="">地标导航</option>'+(picked?.views||[]).map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')
+ if(Object.keys(rooms).some(k=>k.startsWith(picked?.code+'-')))jump.insertAdjacentHTML('afterbegin','<option value="room">室内导览</option>')
+ jump.value=''
  if(routes[picked?.code])jump.insertAdjacentHTML('beforeend','<option value="walk">沿主街进城</option>')
- jump.onchange=()=>{if(jump.value==='walk')beginRoute(picked.code);else if(!jump.value)$('[data-view=perspective]').click();else $('[data-view=detail]').click()}
+ jump.onchange=()=>{if(jump.value==='room')visitRoom(picked.code);else if(jump.value==='walk')beginRoute(picked.code);else if(!jump.value)$('[data-view=perspective]').click();else $('[data-view=detail]').click()}
  if(picked||new URL(location).searchParams.has('study')||new URL(location).searchParams.has('model')){
   const url=new URL(location)
-  url.searchParams.delete('gate');url.searchParams.delete('step');url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model');url.searchParams.delete('pose')
+  forgetRoom(url);url.searchParams.delete('gate');url.searchParams.delete('step');url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model');url.searchParams.delete('pose')
   if(picked)url.searchParams.set('study',picked.code);else url.searchParams.delete('study')
   window.history.replaceState(null,'',url)
  }
@@ -217,7 +221,38 @@ function click(e){
  if(size>950000||!size)return toast('沙盘需保留 1 至 950,000 格')
  commit(edits);S.highlight(null)
 }
+function forgetRoom(url){for(const k of ['room','level','angle'])url.searchParams.delete(k)}
+function visitRoom(code,key,level=0,angle=0){
+ const group=Object.entries(rooms).filter(([k])=>k.startsWith(code+'-'))
+ if(!group.length)return
+ const book=$('#houseNo'),storey=$('#storey')
+ close();tool('view');$('#walk').hidden=true;$('#readNotice').hidden=true
+ $('#roomBar').hidden=false;$('#district').value='room'
+ each('[data-view]',b=>b.classList.toggle('active',b.dataset.view==='detail'))
+ book.replaceChildren(...group.map(([k,h])=>new Option(h.name+' · '+k,k)))
+ book.value=group.some(([k])=>k===key)?key:group[0][0]
+ const look=()=>{
+  const floor=storey.selectedIndex
+  S.interior(rooms[book.value],floor,angle)
+  const u=new URL(location)
+  for(const k of ['spot','view','step','gate'])u.searchParams.delete(k)
+  u.searchParams.set('room',book.value);u.searchParams.set('level',floor);u.searchParams.set('angle',angle)
+  window.history.replaceState(null,'',u)
+ }
+ const change=floor=>{
+  storey.replaceChildren(...rooms[book.value].levels.map((title,i)=>new Option((i+1)+'F · '+title,i)))
+  storey.selectedIndex=Number.isInteger(floor)&&floor>=0&&floor<storey.length?floor:0
+  look()
+ }
+ angle=[0,1,2].includes(angle)?angle:0
+ change(level)
+ book.onchange=()=>{angle=0;change(0)}
+ storey.onchange=()=>{angle=0;look()}
+ $('#turnRoom').onclick=()=>{angle=(angle+1)%3;look()}
+ $('#leaveRoom').onclick=()=>$('#home').click()
+}
 function beginRoute(code,gate=0,step=0){
+ $('#roomBar').hidden=true
  const bar=$('#walk'),selector=$('#originGate'),input=$('#pace'),data=routes[code]
  close();tool('view');$('#readNotice').hidden=true
  $('#district').value='walk';bar.hidden=false
@@ -234,7 +269,7 @@ function beginRoute(code,gate=0,step=0){
   $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
   if(save){
    const u=new URL(location)
-   u.searchParams.delete('view');u.searchParams.delete('spot')
+   forgetRoom(u);u.searchParams.delete('view');u.searchParams.delete('spot')
    u.searchParams.set('gate',selector.selectedIndex);u.searchParams.set('step',i)
    window.history.replaceState(null,'',u)
   }
@@ -257,6 +292,13 @@ function wire(){
   if(modelItem){location.href='./?homes='+$('#district').value+'#housing';return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
+ if(!$('#roomBar').hidden){
+  const key=$('#houseNo').value,floor=$('#storey').selectedIndex
+  const exact=roomSet.findIndex(([k,j])=>k===key&&j===floor)
+  const similar=roomSet.findIndex(([k])=>rooms[k].type===rooms[key].type)
+  location.href='./?inside='+(exact>=0?exact:Math.max(0,similar))+'#rooms'
+  return
+ }
  const pick=Number($('#district').value)
  if(start>=0 && !$('#walk').hidden){
   location.href='./?life='+town.code+'&scene=' + ($('#originGate').selectedIndex===4?10:9)+'#life';return
@@ -294,8 +336,8 @@ function wire(){
    if(['perspective','detail'].includes(b.dataset.view)){close();inspectRoof(b.dataset.view==='perspective'?'front':'eaves');return}
    const u=new URL(location);u.searchParams.delete('pose');window.history.replaceState(null,'',u)
   }
-  $('#walk').hidden=true
-  if($('#district').value==='walk')$('#district').value=''
+  $('#walk').hidden=true;$('#roomBar').hidden=true
+  if(['walk','room'].includes($('#district').value))$('#district').value=''
   const street=id&&b.dataset.view==='detail'
   const spot=Number($('#district').value)||0
   const name=studies.find(r=>r.code===id)?.views?.[spot]?.[0]
@@ -304,7 +346,7 @@ function wire(){
   if(street)S.streetView(id,spot);else {S.home(b.dataset.view);$('#district').value=''}
   if(id){
    const url=new URL(location)
-   url.searchParams.delete('gate');url.searchParams.delete('step')
+   forgetRoom(url);url.searchParams.delete('gate');url.searchParams.delete('step')
    if(street&&spot)url.searchParams.set('spot',spot);else url.searchParams.delete('spot')
    if(street)url.searchParams.set('view','detail');else url.searchParams.delete('view')
    window.history.replaceState(null,'',url)
@@ -337,6 +379,7 @@ try{
  const sample=studies.find(o=>o.code===(params.get('study')||'G1').replace(/^E/,'G'))
  const model=homes.find(a=>String(a.type)===params.get('model'))
  if(model)await showModel(model);else await load(sample?.file||(await planList())[0]);
+ if(!model&&sample&&params.has('room')&&rooms[params.get('room')]&&params.get('room').startsWith(sample.code+'-'))visitRoom(sample.code,params.get('room'),+params.get('level'),+params.get('angle'))
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
  if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()
  if(!model&&routes[sample?.code]&&params.has('gate'))beginRoute(sample.code,+params.get('gate'),+params.get('step'))

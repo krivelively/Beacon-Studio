@@ -14,6 +14,14 @@
 
 河埠木吊机借鉴[布鲁日起重机广场](https://www.visitbruges.be/en/things-to-do/culture-and-heritage/kraanplein-en-sint-jansplein-crane-square-and-st-johns-square)。湖堤市场的石拱借鉴[奇平卡姆登市场厅](https://historicengland.org.uk/listing/the-list/list-entry/1078442)，山路货栈参考[瑞士山口驮运](https://hls-dhs-dss.ch/de/articles/007968/2011-04-18/)。这些建筑按幻想城镇的比例和动线设计。
 
+## 屋檐下的生活
+
+[室内图鉴](https://krivelively.github.io/Beacon-Studio/?inside=0#rooms)　·　[紫晶讲堂](https://krivelively.github.io/Beacon-Studio/?inside=1#rooms)　·　[四楼星仪室](https://krivelively.github.io/Beacon-Studio/studio.html?study=V3&room=V3-02-0&level=3&time=gold)
+
+图鉴收录 16 处室内实景。点「改造前」和「现在」可同机位对照。点「走进这间屋」进入三维沙盘。地标导航里的「室内导览」可以按栋号和楼层切换，在「换视角」里依次查看正面、斜侧和回望视角。
+
+本轮覆盖银杉河谷 90 栋，三境 336 栋民居和 75 栋公共建筑。共 501 栋、1,024 个楼层，含 32 处挑空回廊和 523 段层间木梯。三境的九座庄园、城墙、田地和独立房型样本沿用原设计。布置按用途和开间复用构件，床铺、陶罐和光照使用网页近似效果，柜台和货物未绑定交易逻辑。
+
 ## 从城门到市集
 
 [银桥谷城南门](https://krivelively.github.io/Beacon-Studio/studio.html?study=G3&gate=0)　·　[会馆与摊棚](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=7#life)　·　[四城街巷](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=8#life)

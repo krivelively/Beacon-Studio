@@ -33,6 +33,9 @@
 <button id="help" title="操作帮助"><i data-lucide="circle-help"></i></button></div>
 <div id="tray" class="card"></div>
 <footer><span><i data-lucide="box"></i><strong id="count">0</strong> 方块</span><span id="dims"></span><div class="gap"></div><span id="hint">左键旋转　右键平移　滚轮缩放</span><div class="gap"></div><span class="version"><em></em>Java 1.21.1</span></footer>
+<div id="roomBar" class="card" hidden>
+<select id="houseNo" aria-label="选择建筑"></select><select id="storey" aria-label="选择楼层"></select>
+<button id="turnRoom" title="换个角度看室内">换视角</button><button id="leaveRoom" aria-label="退出室内预览">×</button></div>
 <div id="walk" class="card" hidden>
 <select id="originGate" aria-label="进城方向"><option>南门</option><option>西门</option><option>北门</option><option>东门</option></select>
 <button id="retreat" aria-label="后退五格">−</button>

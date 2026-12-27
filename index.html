@@ -32,11 +32,11 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 #housing,#agriculture{scroll-margin-top:16px}
 @media(max-width:950px){#models{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#farms{grid-template-columns:1fr}#models{gap:9px}#models .name{font-size:15px}#models section,#models .context{padding:9px}#models .badge{padding:2px 5px;top:6px;left:6px}#models p{font-size:12px}}
-</style><link rel="stylesheet" href="./frontiers.css"><link rel="stylesheet" href="./streetlife.css"></head><body>
+</style><link rel="stylesheet" href="./frontiers.css"><link rel="stylesheet" href="./streetlife.css"><link rel="stylesheet" href="./houserooms.css"></head><body>
 <header><nav><img src="mark.svg" width="32"><strong>灯塔沙盘</strong><span>聚落图鉴</span><a href="./studio.html">三维工作台 ↗</a></nav></header>
 <main><div id="frontiers">
 <div class="bar">
-<div><h1>三境庄园</h1><p>高山、河谷、盆地　·　9 张蓝图 <a href="#life" id="lifeJump">四城街景 · 48 景 ↓</a></p></div>
+<div><h1>三境庄园</h1><p>高山、河谷、盆地　·　9 张蓝图 <a id="insideJump" href="#rooms">室内图鉴 ↓</a><a href="#life" id="lifeJump">四城街景 · 48 景 ↓</a></p></div>
 <div class="pick" role="group" aria-label="聚落规模" id="scalePick"></div>
 </div>
 <div class="front-grid">
@@ -54,6 +54,16 @@ summary{font-size:16px;color:#47605d;cursor:pointer}h2{font-size:20px}
 <details><summary>更多地标与住宅机位</summary><div id="moreViews"></div></details>
 </div>
 <script>if(new URLSearchParams(location.search).has("study")||new URLSearchParams(location.search).has("model"))location.replace("./studio.html"+location.search)</script><script type="module" src="./frontiers.js"></script>
+<div id="rooms">
+<div class="bar"><div><h2>屋檐下的生活</h2><p>12 张蓝图 · 501 栋已布置的建筑　从村里的面包房，走到城中的紫晶讲堂。</p></div>
+<div id="roomStep"><button id="roomPrev" aria-label="上一间">←</button><span id="roomPage"></span><button id="roomNext" aria-label="下一间">→</button></div></div>
+<div id="roomStage"><div id="roomMedia"><a id="roomView" title="进入装修后的房间"><img id="roomPic" width="960" height="640" loading="lazy" alt=""></a>
+<div id="thenNow" role="group" aria-label="室内改造对比" hidden><button id="roomOld">改造前</button><button id="roomNow">现在</button></div></div>
+<div id="roomInfo" aria-live="polite"><small id="roomID"></small><h2 id="roomName"></h2><p id="roomStory"></p>
+<div id="roomFloor" aria-label="各层用途"></div><a id="roomOpen">走进这间屋　↗</a></div></div>
+<div id="roomStrip" role="group" aria-label="室内机位"></div>
+</div>
+<script type="module" src="./houserooms.js"></script>
 <div id="life">
 <div class="bar"><div><h2>四城街景</h2><p>从北关的驮站到河谷的吊运埠，沿着货物进城的路，逛一逛湖边果市和东门布街。</p></div>
 <div class="pick" role="group" id="lifeCities" aria-label="街景城市"></div></div>

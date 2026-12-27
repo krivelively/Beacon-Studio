@@ -58,6 +58,7 @@ const sky=new T.Mesh(new T.SphereGeometry(950,48,24),new T.ShaderMaterial({unifo
 sky.renderOrder=-10;scene.add(sky)
 scene.fog=new T.Fog(0xe6efff,110,250)
 const sunset={value:0},solar={dir:-32,level:38,power:1,shadow:true}
+let indoors=false
 let localSun=null,extent=46,mat,mesh,glows,faceIndex=[],ordered=[],dirty=true,center=vec(0,15,0),dist=105,top=Infinity,lastTime=0
 export function invalidate(){dirty=true}
 ctl.addEventListener('change',invalidate)
@@ -89,7 +90,8 @@ export function light(type=mode,opts={}){
  keyLight.position.set(-Math.sin(az)*Math.cos(alt),Math.sin(alt),Math.cos(az)*Math.cos(alt)).multiplyScalar(Math.max(115,radius*2)).add(source)
  keyLight.target.position.copy(source);keyLight.castShadow=solar.shadow
  if(mat)mat.needsUpdate=true
- if(glows)glows.material.opacity=type==='night'?.83:type==='gold'?.49:.15
+ if(indoors){skyLight.intensity=(type==='night'?.58:type==='gold'?1.15:1.48)*solar.power;skyLight.color.set(type==='night'?0x9da9df:0xfff0df);skyLight.groundColor.set(0xd8aa8a)}
+ if(glows)glows.material.opacity=indoors?(type==='night'?.25:.13):type==='night'?.83:type==='gold'?.49:.15
  renderer.shadowMap.needsUpdate=true;scene.fog.color.set(b);invalidate()
 }
 export async function init(){
@@ -202,7 +204,33 @@ const streets={
  B1:[0,10,-6, -3,5,14],B2:[0,8,-4, -1,5,21],B3:[12,6,-5, 0,4,13],
  C1:[0,10,-2, 1,4,18],C2:[0,6,-4, 0,4,14],C3:[-1,7,-8, 9,5,15]
 }
+export function interior(h,level=0,angle=0){
+ const {a,b,x,y,z,r,flip,high,type,levels}=h
+ const point=(u,v,w)=>{
+  u*=flip
+  return vec(x+.5+[u,-w,-u,w][r],y+level*5+v,z+.5+[w,u,-w,-u][r])
+ }
+ const tall=high&&!level, loft=high&&level===1, sleep=levels[level]==='卧房'
+ let eye=point(.48,2.65,b-.28),target=point(-.32,tall?3.64:2.36,-1.7)
+ if(tall){eye=point(.25,2.78,4.85);target=point(0,3.72,-2.55)}
+ if(sleep){eye=point(.65,2.65,b-1.35);target=point(-a+1.5,2.12,-b+1)}
+ if(loft){eye=point(.35,2.62,5.3);target=point(0,0,-1)}
+ if(angle===1){
+  eye=point(a-1.52,2.65,b-1.13)
+  target=point(-a+1.1,tall?3.12:2.13,-b+1.4)
+  if(tall){eye=point(1.04,2.75,4.62);target=point(-.95,3.68,-2.75)}
+  if(loft){eye=point(-2.25,2.72,2.64);target=point(.8,-1.42,-2.56)}
+ }else if(angle===2){
+  eye=point(.55,2.63,-b+(level?2.02:tall?4.25:2.68));target=point(.24,tall?3.3:2.3,b-1)
+  if(loft){eye=point(2.32,2.68,-2.35);target=point(-.8,-1.12,2.2)}
+ }
+ indoors=true
+ camera.fov=(tall?83:72)+(camera.aspect<1?15:0);camera.updateProjectionMatrix()
+ scene.fog.near=41;scene.fog.far=100;localSun=target.clone()
+ ctl.target.copy(target);camera.position.copy(eye);ctl.update();light();invalidate()
+}
 export function streetView(code,idx=0,above=false){
+ indoors=false
  const plan=[...vale,...marches].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
@@ -217,6 +245,7 @@ export function streetView(code,idx=0,above=false){
 }
 let village=false
 export function home(which='perspective',fit=false,study=village){
+ indoors=false
  camera.fov=36;camera.updateProjectionMatrix();village=study
  if(localSun){localSun=null;light()}
  if(fit){
@@ -301,6 +330,7 @@ export function portrait(item,pose='front'){
 
 // The route is surveyed on the surface blocks. Smooth look-ahead separately from eye height.
 export function onRoad(line,index,spring){
+ if(indoors){indoors=false;localSun=null}
  const at=i=>line[Math.min(line.length-1,Math.max(0,i))]
  const [x,y,z]=at(index), eye=(y*2+at(index-1)[1]+at(index+1)[1])/4+3.15
  const [a,b,c]=at(index+9)

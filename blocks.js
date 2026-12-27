@@ -32,14 +32,23 @@ export function catalog(data,atlas){
  function get(s){
   if(cache.has(s))return cache.get(s)
   let id=base(s),state={...props(rows.get(id)?.[2]||''),...props(s)}, def=states[id]
-  let list=[],faces=[],full=false,icon=null,lit=isGlow(id),special=false
+  let list=[],faces=[],full=false,icon=null,lit=isGlow(id)||state.lit==='true'&&/(smoker|blast_furnace|candle|campfire)$/.test(id),special=false
   if(def?.variants)for(const [k,v] of Object.entries(def.variants))if(test(props(k),state)){list.push(v);break}
   if(def?.multipart) for(const part of def.multipart)if(test(part.when,state))list.push(part.apply)
+  if(/_bed$/.test(id)){
+   // Vanilla beds are entity-rendered. Fit a paired frame, blanket and pillow from the user's local block atlas.
+   const dye=id.slice(10,-4),head=state.part==='head'
+   const elements=[clay([0,3,0],[16,5,16],'oak_planks'),clay([0,5,0],[16,9,16],dye+'_wool')]
+   for(const x of [0,13])elements.push(clay([x,0,head?0:13],[x+3,3,head?3:16],'spruce_planks'))
+   if(head)elements.push(clay([1,9,1],[15,10,7],'white_wool'))
+   list=[{model:'block/bed',bed:elements,y:['north','east','south','west'].indexOf(state.facing)*90}]
+  }
   if(id==='minecraft:decorated_pot'&&!list.length)list.push({model:'block/decorated_pot'})
   for(let variant of list){
    if(Array.isArray(variant))variant=variant[0]
    if(!variant?.model)continue
    let model=merge(ns(variant.model))
+   if(variant.bed)model={textures:{},elements:variant.bed}
    if(id==='minecraft:decorated_pot'&&!model.elements?.length)model={...model,elements:pot}
    function tex(t){
     for(let i=0;i<12&&t?.startsWith('#');i++)t=model.textures[t.slice(1)]
