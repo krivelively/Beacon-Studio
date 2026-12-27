@@ -315,7 +315,7 @@ function wire(){
  }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
-  if(modelItem){location.href='./?category=building&homes='+$('#district').value+'#model-'+modelItem.type;return}
+  if(modelItem){location.href='./?category=building'+(modelItem.fantasy?'&family=fantasy':'')+'&homes='+$('#district').value+'#model-'+modelItem.type;return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  if(!$('#roomBar').hidden){

@@ -44,9 +44,9 @@ function restoreAnchor(){
 function buildings(){
  $('housing').hidden=false
  const poses=['front','eaves','rear']
- const groups=[['all','全部'],['landmark','独立地标'],...categories.slice(0,3).map(c=>[c.id,c.label+'民居'])]
- const models=[...landmarks,...homes]
- const groupOf=item=>item.file?'landmark':categories.find(c=>c.digit===item.code[1]).id
+ const groups=[['all','全部'],['fantasy','日系幻想'],['landmark','独立地标'],...categories.slice(0,3).map(c=>[c.id,c.label+'民居'])]
+ const models=[...landmarks.filter(x=>x.fantasy),...landmarks.filter(x=>!x.fantasy),...homes]
+ const groupOf=item=>item.fantasy?'fantasy':item.file?'landmark':categories.find(c=>c.digit===item.code[1]).id
  const bucket=key=>models.filter(item=>key==='all'||groupOf(item)===key)
  let filter=groups.some(([key])=>key===query.get('family'))?query.get('family'):'all'
  let pose=poses.includes(query.get('homes'))?query.get('homes'):'front'
@@ -64,9 +64,14 @@ function buildings(){
    const district=vale.find(d=>d.code===item.code?.slice(0,2))
    const src=item.file?'./solo-'+item.type+'-'+pose+'.webp':'./'+(pose==='front'?'home':pose)+'-'+item.type+'.webp'
    const url=studio+'model='+item.type+(pose==='front'?'':'&pose='+pose)
-   const extra=district?'<a class="context" href="'+studio+'study='+district.code+'&spot='+item.spot+'&view=detail">在聚落中看 · '+item.use+' ↗</a>':'<a class="context" href="'+url+'">打开独立蓝图 ↗</a>'
-   return '<article id="model-'+item.type+'"><a href="'+url+'"><img width="680" height="640" loading="lazy" src="'+src+'" alt="'+item.name+' · '+$('roofPick').children[poses.indexOf(pose)].textContent+'"><span class="badge">'+(district?.name||'独立地标')+'</span><section><h2>'+item.name+'</h2><p>'+item.note+'</p></section></a>'+extra+'</article>'
+   const extra=item.fantasy?'<div class="orbit-actions"><button type="button" data-orbit="'+item.type+'" aria-label="环看'+item.name+'">环看昼夜</button><a href="'+url+'">三维蓝图 ↗</a></div>':district?'<a class="context" href="'+studio+'study='+district.code+'&spot='+item.spot+'&view=detail">在聚落中看 · '+item.use+' ↗</a>':'<a class="context" href="'+url+'">打开独立蓝图 ↗</a>'
+   return '<article id="model-'+item.type+'"><a href="'+url+'"><img width="680" height="640" loading="lazy" src="'+src+'" alt="'+item.name+' · '+$('roofPick').children[poses.indexOf(pose)].textContent+'"><span class="badge">'+(item.fantasy?'日系幻想':district?.name||'独立地标')+'</span><section><h2>'+item.name+'</h2><p>'+item.note+'</p></section></a>'+extra+'</article>'
   }).join('')
+  $('models').classList.toggle('fantasy-only',filter==='fantasy')
+  for(const b of $('models').querySelectorAll('[data-orbit]')){
+   const item=models.find(x=>x.type===b.dataset.orbit)
+   b.onclick=()=>openTurntable(item,pose)
+  }
   if(update)sync({homes:pose,family:filter},'housing')
  }
  render(false)
@@ -163,3 +168,63 @@ async function settlements(){
 }
 if(codeGroup)await settlements();else buildings()
 restoreAnchor()
+// Each atlas contains 24 real camera views. Decode only the selected model and light.
+function openTurntable(item,pose){
+ const dialog=$('turntable'),canvas=$('orbit-image'),ctx=canvas.getContext('2d')
+ const status=$('orbit-status'),slider=$('orbit-range')
+ let index=pose==='rear'?12:0,image=null,drag=null,request=0
+ $('orbit-title').textContent=item.name
+ $('orbit-enter').href=studio+'model='+item.type
+ function frame(n){
+  index=(n%24+24)%24
+  slider.value=String(index)
+  slider.setAttribute('aria-valuetext',index*15+'°')
+  if(image)ctx.drawImage(image,index%5*816,Math.floor(index/5)*768,816,768,0,0,816,768)
+ }
+ async function load(i){
+  choose($('orbit-time'),i,load)
+  const id=++request,time=i?'night':'day',img=new Image()
+  status.hidden=false;status.textContent='正在载入视角…'
+  img.src='./orbit-'+item.type+'-'+time+'.webp'
+  try{
+   await img.decode()
+   if(request!==id||!dialog.open)return
+   image=img
+   frame(index)
+   status.hidden=true
+   $('orbit-enter').href=studio+'model='+item.type+(i?'&time=night':'')
+  }catch{
+   if(request===id)status.textContent='载入失败，点击光照按钮重试'
+  }
+ }
+ $('orbit-prev').onclick=()=>frame(index-1)
+ $('orbit-next').onclick=()=>frame(index+1)
+ $('orbit-close').onclick=()=>dialog.close()
+ slider.oninput=()=>frame(+slider.value)
+ canvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  drag={x:e.clientX,i:index}
+  canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(drag&&canvas.hasPointerCapture(e.pointerId))
+   frame(drag.i+Math.round((drag.x-e.clientX)*19/canvas.clientWidth))
+ }
+ canvas.onlostpointercapture=()=>{drag=null}
+ dialog.onkeydown=e=>{
+  if(e.target===slider||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  frame(index+(e.key==='ArrowRight'?1:-1))
+  e.preventDefault()
+ }
+ dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+ }
+ dialog.onclose=()=>{
+  ++request;image=null;drag=null
+  ctx.clearRect(0,0,816,768)
+ }
+ dialog.showModal()
+ frame(index);load(0)
+}

@@ -11,11 +11,21 @@
 | [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 云脊要塞、银桥谷城、镜湖盆城、银冠城，共 330 栋 |
 | [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
 | [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
-| [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 海风铜钟、白石瞭望庄园和 16 种民居，可切换外观、檐下、背面 |
+| [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
 
 前三类各有四张聚落地图和三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
 
 图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+
+## [日系幻想单体](https://krivelively.github.io/Beacon-Studio/?category=building&family=fantasy)
+
+点「环看昼夜」即可左右拖动，或按方向键查看 24 个角度。切换晴昼和月夜时保留视角。预览使用三维沙盘预先拍摄的画面，无需游戏文件。点「三维蓝图」可自由移动、剖切和导出。
+
+- [星砂调合屋](https://krivelively.github.io/Beacon-Studio/studio.html?model=S3)的帽尖垂着一颗星。穿过条纹雨棚，调合台在圆厅中央，右边通往玻璃温室。
+- [风见云驿](https://krivelively.github.io/Beacon-Studio/studio.html?model=S4)把风车和邮驿搭在一座浮岛上。从二层木栈台能走到气球吊篮。风帆和气球为静态造景。
+- [宵樱汤宿](https://krivelively.github.io/Beacon-Studio/studio.html?model=S5&time=night)在樱树间架了一座朱桥。穿过蓝色门帘，左侧通往露天汤池，右侧连着四层望楼。
+
+店铺和飞行意象参考[吉卜力公园魔女之谷](https://ghibli-park.jp/about/majonotani.html)，格窗与通道参考[京都町家图解](https://plus.kyoto.travel/entry/kyomachiya)，屋檐反曲和椽木参考[铃鹿明神社的建筑解说](https://suzuka.or.jp/diary/2022/05/3606/)。三栋均为原创幻想设计。
 
 ## 四城的货物从哪里来
 

@@ -309,6 +309,16 @@ export function grid(show){
 
 
 export function portrait(item,pose='front'){
+ if(item.poses){
+  const [x,y,z,dx,dy,dz,fov=42]=item.poses[pose]||item.poses.front
+  const scale=Math.max(1,1.04/camera.aspect)
+  ctl.target.set(x,y,z)
+  const dir=vec(dx,dy,dz)
+  camera.position.copy(ctl.target).addScaledVector(dir,scale)
+  camera.fov=fov;camera.updateProjectionMatrix()
+  scene.fog.near=dir.length()*scale+42;scene.fog.far=scene.fog.near+150
+  ctl.update();invalidate();return
+ }
  if(item.file){
   const close=pose==='eaves',rear=pose==='rear'
   const scale=Math.max(1,.94/camera.aspect)*(close?1:rear?1.16:1.1)

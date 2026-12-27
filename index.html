@@ -56,6 +56,14 @@
 <div class="bar intro"><div><h1>单体建筑</h1><span id="modelCount"></span></div>
 <div class="pick" id="roofPick" role="group" aria-label="建筑视角"><button>整栋外观</button><button>檐下仰视</button><button>后坡与背檐</button></div></div>
 <div id="family" role="group" aria-label="建筑来源"></div><div id="models"></div></div>
+<dialog id="turntable" aria-labelledby="orbit-title">
+ <div class="orbit-top"><h2 id="orbit-title"></h2>
+ <div class="pick" id="orbit-time" role="group" aria-label="光照"><button>晴昼</button><button>月夜</button></div>
+ <button id="orbit-close" aria-label="关闭">×</button></div>
+ <div id="orbit-stage"><canvas id="orbit-image" width="816" height="768" tabindex="0" aria-label="左右拖动或用方向键旋转建筑"></canvas><span id="orbit-status" role="status"></span></div>
+ <div class="orbit-controls"><button id="orbit-prev" aria-label="向左转">←</button><input type="range" min="0" max="23" step="1" value="0" id="orbit-range" aria-label="水平角度"><button id="orbit-next" aria-label="向右转">→</button></div>
+ <div class="orbit-info"><span>左右拖动环看</span><a id="orbit-enter">进入三维工作台 ↗</a></div>
+</dialog>
 <footer>Java 1.21.1　·　三维工作台会在浏览器内读取本机客户端资源。<br>非官方 Minecraft 项目，与 Mojang 和 Microsoft 无隶属关系，未获其认可。</footer>
 </main>
 <script>if(new URLSearchParams(location.search).has("study")||new URLSearchParams(location.search).has("model"))location.replace("./studio.html"+location.search)</script><script type="module" src="./frontiers.js"></script>
