@@ -150,3 +150,25 @@ body:has(#turntable[open]){overflow:hidden}
  .fantasy-only .orbit-actions{padding:10px 14px;font-size:14px}
  .fantasy-only .orbit-actions button{padding:9px 17px}
 }
+#hillLinks{display:flex;align-items:center;justify-content:center;gap:26px;font-size:14px;font-weight:600;color:var(--green)}
+#hillLinks a:hover{text-decoration:underline;text-underline-offset:4px}
+#frontiers.hill #shotPick{flex-wrap:wrap}
+#frontiers.hill #shotPick button{padding:7px 12px}
+#frontiers.hill #focusLink{flex:none}
+#frontiers.hill #focusPic{object-fit:contain}
+@media(min-width:941px){
+ #regionPick.five{grid-template-rows:repeat(5,1fr)}
+ #regionPick.five img{width:28%;max-height:68px}
+ #frontiers:has(.five) #focusLink{flex:none}
+}
+@media(max-width:940px){
+ #regionPick.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #regionPick.five button{padding:5px 2px;gap:4px}
+ #regionPick.five img{display:none}
+}
+@media(max-width:740px){
+ #frontiers.hill #shotPick button{flex:1 0 14%;padding:6px 4px}
+ #regionPick.five{gap:4px}
+ #regionPick.five strong{font-size:12px}
+ #regionPick.five small{font-size:10px}
+}

@@ -1,4 +1,5 @@
 import {loadResources} from './local-resources.js'
+import hill from './hill.js'
 import marches from './marches.js'
 import vale from './vale.js'
 import * as T from 'three'
@@ -233,16 +234,18 @@ export function interior(h,level=0,angle=0){
 }
 export function streetView(code,idx=0,above=false){
  indoors=false
- const plan=[...vale,...marches].find(a=>a.code===code)
+ const plan=[...vale,...marches,hill].find(a=>a.code===code)
  const v=plan?.views[idx]?.[above?2:1]||streets[code];if(!v)return
  const headroom=plan?.region && !above && ((idx===0 && /^(F3|G3|H3)$/.test(code)) || (code==='F3' && plan.views[idx]?.[0]?.includes('学院')))
  camera.fov=plan?(above?59:plan.views[idx]?.[0]==='北关驮站'?80:headroom&&idx!==0?72:64):60
+ if(code===hill.code)camera.fov=plan.fov[idx]||64
  if(plan?.region && camera.aspect<1.1)camera.fov=Math.min(95,camera.fov+16)
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
+ if(code===hill.code){scene.fog.near=idx===0?520:107;scene.fog.far=idx===0?810:295}
  const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-12)
  ctl.target.set(...v.slice(0,3))
- localSun=!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
+ localSun=!(code===hill.code&&idx===0)&&!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
  light();camera.position.set(...v.slice(3));ctl.update();invalidate()
 }
 let village=false
@@ -271,6 +274,7 @@ export function home(which='perspective',fit=false,study=village){
  ctl.target.copy(center)
  let p={perspective:[-.42,.175,1],front:[0,.06,1],side:[1,.1,0],top:[0,1,.001],detail:[-.4,.03,1]}[which]
  if(village&&which==='perspective')p=extent>115?[-.28,1.26,1]:[-.43,.81,1]
+ if(village==='J3'&&which==='perspective')p=[.38,.45,1]
  if(village&&which==='detail')ctl.target.set(0,7,0)
  if(which==='detail'&&center.y>10){ctl.target.set(-2,14,7)}
  camera.position.copy(ctl.target).addScaledVector(vec(...p).normalize(),which==='detail'?(village?48:Math.min(35,dist*.66)):village&&which==='top'?dist*1.15:dist)

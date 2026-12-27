@@ -24,7 +24,7 @@ const districts={
 }
 export function initLife(place){
 const params=new URLSearchParams(location.search)
-let city=cities.find(a=>a.code===place)
+let city=cities.find(a=>a.code===place)||cities.find(a=>a.code==='G3')
 let n=Math.max(0,Math.min(11,parseInt(params.get('scene')??'10',10)||0))
 function paint(update){
  const {code,views,name}=city

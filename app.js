@@ -1,14 +1,17 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import hill from './hill.js'
+import hillRoute from './hill-route.js'
 import {categories,categoryOf,landmarks} from './catalogue.js'
 import rooms from './rooms.js'
 import roomSet from './chambers.js'
-import routes from './ways.js'
+import cityRoutes from './ways.js'
+const routes={...cityRoutes,[hill.code]:hillRoute}
 import marches from './marches.js'
 import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
 import vale from './vale.js'
 import homes from './homes.js'
-const studies=[...samples,...vale,...marches]
+const studies=[...samples,...vale,...marches,hill]
 import {store,saved,unpack} from './draft.js'
 import * as S from './scene.js'
 import {base,props} from './blocks.js'
@@ -97,7 +100,7 @@ function plan(text,label,file){
  if(!vox.length)throw Error('蓝图为空')
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
- clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,studies.some(st=>st.file===source)||total>65000);update()
+ clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
  $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
@@ -291,7 +294,7 @@ function beginRoute(code,gate=0,step=0){
  function move(save=true){
   const line=track(),i=+input.value
   S.onRoad(line,i,branch()?data.detour.target:data.spring)
-  $('#walk span').textContent=branch()?'街区':'市集'
+  $('#walk span').textContent=branch()?'街区':code===hill.code?'山顶':'市集'
   $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
   if(save){
    const u=new URL(location)
@@ -334,7 +337,7 @@ function wire(){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
- const place=[...marches,...vale].find(t=>t.file===source)
+ const place=[...marches,...vale,hill].find(t=>t.file===source)
  const url=new URL('./',location)
  if(town)url.searchParams.set('category',categoryOf(town).id)
  if(town?.k!=null)url.hash='sketches'
@@ -343,7 +346,7 @@ function wire(){
   const at=Number(document.querySelector('#district').value)||0
   const current=new URL(location).searchParams.get('view')
   const special=place.views.findIndex(([v])=>/引航|两岸|湖滨|星穹/.test(v))
-  const angle=current!=='detail'?'main':place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
+  const angle=current!=='detail'?'main':place===hill?(at===0&&S.mode==='night'?'night':hill.keys[at]||'court'):place.code.startsWith('V')?(place.views[at]?.[0]?.match(/南坡麦田|西溪粮田|南门外田庄/)?'farm':'street'):place.scale===2&&at===1?'gate':place.scale===2&&at===special?'land':'court'
   url.searchParams.set('angle',angle)
  }
  location.href=url.href};$('#project').onclick=projects;$('#lights').onclick=lights;$('#floor').onclick=floor
@@ -411,6 +414,7 @@ try{
  if(!model&&sample&&params.has('room')&&rooms[params.get('room')]&&params.get('room').startsWith(sample.code+'-'))visitRoom(sample.code,params.get('room'),+params.get('level'),+params.get('angle'))
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
  if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()
+ if(!model&&sample===hill&&params.get('view')==='top')$('[data-view=top]').click()
  if(!model&&routes[sample?.code]&&params.has('gate'))beginRoute(sample.code,+params.get('gate'),+params.get('step'))
  if(['gold','night'].includes(params.get('time')))S.light(params.get('time'))
  $('#loader').hidden=true

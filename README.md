@@ -8,14 +8,22 @@
 
 | 图鉴 | 收录内容 |
 |---|---|
-| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 云脊要塞、银桥谷城、镜湖盆城、银冠城，共 330 栋 |
+| [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 392 栋 |
 | [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
 | [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
 | [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
 
-前三类各有四张聚落地图和三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
+城镇有五张地图，村落和部落各有四张，合计收录 572 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
 
 图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
+
+## [风铃坂 · 日系幻想山城](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3)
+
+南桥到钟堂广场高差 45 格。四圈街巷围绕山丘，南坡是风铃集市，东坡的溪水经过三处木桥，西坡有风车和气球泊台。全图含 59 栋住宅与店铺、钟堂、风车、泊台，共 62 处建筑。八片麦田、城门、墙塔和摊位另计。
+
+[南门石桥](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=gate)　·　[月夜](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=night)　·　[俯视图](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=top)　·　[从南桥登顶](https://krivelively.github.io/Beacon-Studio/studio.html?study=J3&gate=0)
+
+图鉴提供 11 个预览角度，点「看高清大图」可直接查看原图。进入三维工作台后可选择四个城门，也能沿支路从集市走向溪桥。路线按静态蓝图采样，气球与风车为静态造景。下方的室内对照和四城街景保留原有案例。
 
 ## [日系幻想单体](https://krivelively.github.io/Beacon-Studio/?category=building&family=fantasy)
 
@@ -49,7 +57,7 @@
 
 [银桥谷城南门](https://krivelively.github.io/Beacon-Studio/studio.html?study=G3&gate=0)　·　[会馆与摊棚](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=7#life)　·　[四城街巷](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=8#life)
 
-每座城有 12 个街景机位。可以从四座城门任选一处进城，也可以点「沿步道走」，拖动滑块或用加减键分段前进。主街通向商会市集，支路串联作坊和仓库，较窄的土路通往住宅和田地。路线以原始蓝图为准，预览不模拟车身碰撞。
+原有四城各有 12 个街景机位。可以从四座城门任选一处进城，也可以点「沿步道走」，拖动滑块或用加减键分段前进。主街通向商会市集，支路串联作坊和仓库，较窄的土路通往住宅和田地。路线以原始蓝图为准，预览不模拟车身碰撞。
 
 云脊要塞有山路木材场，银桥谷城沿东街修了洗衣渠，镜湖盆城有带果架的长廊，银冠城把织机和染缸放在晾布架下。街道设计参考[亨利镇保护区评估中的沿街用地](https://www.southoxon.gov.uk/wp-content/uploads/sites/2/2023/01/HenleyCAA_19January2023.pdf#page=17)和[弗赖堡老城的水渠](https://visit.freiburg.de/en/freiburger-baechle)。
 
