@@ -1,5 +1,5 @@
 export default {
- code:'L3',file:'45 赤翼城',name:'赤翼城',region:'西幻河湾',scale:2,count:925723,buildings:181,
+ code:'L3',file:'45 赤翼城',name:'赤翼城',region:'西幻河湾',scale:2,count:944811,buildings:181,
  views:[
  ['南岸远眺',[-3,92,-9,-62,151,558]],
  ['王桥城门',[-12,63,28,11,25,220]],

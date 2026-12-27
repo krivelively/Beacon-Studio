@@ -5,6 +5,12 @@ export const categories=[
  {id:'building',label:'单体建筑'}
 ]
 export const landmarks=[
+ {type:'S6',file:'06 灰炉锻坊',name:'灰炉锻坊',oldtown:true,note:'烟熏砖炉 · 吊臂与敞棚铁砧',poses:{
+  front:[0,13,0,33,13,66],eaves:[1,9,7,18,2,30,52],rear:[0,13,0,-38,23,-56],tiles:[-6,21,-1,32,17,28,44]}},
+ {type:'S7',file:'07 苔石书院',name:'苔石书院',oldtown:true,note:'扶壁长窗 · 螺塔与铜绿檐口',poses:{
+  front:[0,19,0,26,14,83],eaves:[-4,14,6,8,-3,27,54],rear:[0,19,0,-46,28,-68],tiles:[-2,28,-2,17,22,40,44]}},
+ {type:'S8',file:'08 旧桶酒馆',name:'旧桶酒馆',oldtown:true,note:'红褐陶瓦 · 悬挑山墙与木廊',poses:{
+  front:[0,14,0,35,15,65],eaves:[-4,9,11,14,1,30,53],rear:[0,14,0,-36,22,-61],tiles:[0,22,0,26,19,34,43]}},
  {type:'S1',file:'01 海风铜钟',name:'海风铜钟',note:'铜绿钟楼 · 檐下货摊'},
  {type:'S2',file:'02 白石瞭望庄园',name:'白石瞭望庄园',note:'白石高墙 · 侧向瞭望廊'},
  {type:'S3',file:'03 星砂调合屋',name:'星砂调合屋',fantasy:true,note:'垂星帽檐 · 铜骨温室',poses:{

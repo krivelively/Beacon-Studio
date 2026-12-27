@@ -11,7 +11,7 @@
 | [城镇](https://krivelively.github.io/Beacon-Studio/?category=town) | 赤翼城、云瀑城、风铃坂、云脊要塞、银桥谷城、镜湖盆城、银冠城，共 737 栋 |
 | [村落](https://krivelively.github.io/Beacon-Studio/?category=village) | 雪松牧村、溪桥村、苹果湾村、银杉村，共 35 栋 |
 | [部落](https://krivelively.github.io/Beacon-Studio/?category=tribe) | 霜角山部、双河谷部、湖心林部、河湾部落，共 145 栋 |
-| [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
+| [单体建筑](https://krivelively.github.io/Beacon-Studio/?category=building) | 3 栋西幻街屋、3 栋日系幻想建筑、2 栋独立地标和 16 种民居，可切换外观、檐下、背面 |
 
 城镇有七张地图，村落和部落各有四张，合计收录 917 栋建筑。三个分类各有三组早期风格小样。切换分类时保留高山、河谷、盆地或银杉河谷的选择。银杉河谷的田地在各自地图的视角栏中。工作台的蓝图菜单也可按这四类筛选。
 
@@ -21,7 +21,7 @@
 
 沿南桥过河，穿过双塔城门，在山腰的街市向西走，经过双尖塔教堂就能看到赤龙盘踞的烽火塔。向东登上三孔高架桥，再上两段石阶，就是金冠王堡。王堡广场比桥面高 114 格。
 
-181 栋建筑包括 165 栋木框住宅与店铺、10 座独立城防塔、2 座风车、1 座水磨和 3 处主要地标。模型包含 925,723 个方块，赤龙、风车、钟面和水轮为静态造景。网页有 13 个视角和 5 条可切换的步行路线。
+181 栋建筑包括 165 栋木框住宅与店铺、10 座独立城防塔、2 座风车、1 座水磨和 3 处主要地标。模型包含 944,811 个方块，赤龙、风车、钟面和水轮为静态造景。网页有 13 个视角和 5 条可切换的步行路线。
 
 [玫瑰花窗](https://krivelively.github.io/Beacon-Studio/?category=town&region=L3&angle=rose)　·　[赤翼烽塔](https://krivelively.github.io/Beacon-Studio/?category=town&region=L3&angle=dragon)　·　[过桥登堡](https://krivelively.github.io/Beacon-Studio/studio.html?study=L3&gate=0)
 
@@ -40,6 +40,16 @@
 [南门石桥](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=gate)　·　[月夜](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=night)　·　[俯视图](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3&angle=top)　·　[从南桥登顶](https://krivelively.github.io/Beacon-Studio/studio.html?study=J3&gate=0)
 
 图鉴提供 11 个预览角度，点「看高清大图」可直接查看原图。进入三维工作台后可选择四个城门，也能沿支路从集市走向溪桥。路线按静态蓝图采样，气球与风车为静态造景。下方的室内对照和四城街景保留原有案例。
+
+## [西幻街屋 · 石瓦街](https://krivelively.github.io/Beacon-Studio/?category=building&family=oldtown)
+
+三栋独立蓝图可以切换整栋、檐下、后坡和[屋顶细节](https://krivelively.github.io/Beacon-Studio/?category=building&family=oldtown&homes=tiles)。赤翼城内的 165 栋民居与商铺也改用了分层瓦面、木框窗、石基和后置灯光。
+
+| 建筑 | 方块数 | 看点 |
+|---|---:|---|
+| [灰炉锻坊](https://krivelively.github.io/Beacon-Studio/studio.html?model=S6) | 11,593 | 高脊板岩屋、低檐铁匠棚、外置砖炉和木吊臂 |
+| [苔石书院](https://krivelively.github.io/Beacon-Studio/studio.html?model=S7) | 19,005 | 铜绿檐口、石扶壁、塔楼和竖向长窗 |
+| [旧桶酒馆](https://krivelively.github.io/Beacon-Studio/studio.html?model=S8) | 16,057 | 红褐陶瓦与深灰横翼、木廊和木桶招牌 |
 
 ## [日系幻想单体](https://krivelively.github.io/Beacon-Studio/?category=building&family=fantasy)
 

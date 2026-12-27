@@ -46,10 +46,10 @@ function restoreAnchor(){
 }
 function buildings(){
  $('housing').hidden=false
- const poses=['front','eaves','rear']
- const groups=[['all','全部'],['fantasy','日系幻想'],['landmark','独立地标'],...categories.slice(0,3).map(c=>[c.id,c.label+'民居'])]
- const models=[...landmarks.filter(x=>x.fantasy),...landmarks.filter(x=>!x.fantasy),...homes]
- const groupOf=item=>item.fantasy?'fantasy':item.file?'landmark':categories.find(c=>c.digit===item.code[1]).id
+ const poses=['front','eaves','rear','tiles']
+ const groups=[['all','全部'],['oldtown','西幻街屋'],['fantasy','日系幻想'],['landmark','独立地标'],...categories.slice(0,3).map(c=>[c.id,c.label+'民居'])]
+ const models=[...landmarks.filter(x=>x.oldtown),...landmarks.filter(x=>x.fantasy),...landmarks.filter(x=>!x.oldtown&&!x.fantasy),...homes]
+ const groupOf=item=>item.oldtown?'oldtown':item.fantasy?'fantasy':item.file?'landmark':categories.find(c=>c.digit===item.code[1]).id
  const bucket=key=>models.filter(item=>key==='all'||groupOf(item)===key)
  let filter=groups.some(([key])=>key===query.get('family'))?query.get('family'):'all'
  let pose=poses.includes(query.get('homes'))?query.get('homes'):'front'
@@ -59,6 +59,8 @@ function buildings(){
   return b
  }))
  function render(update){
+  if(filter!=='oldtown'&&pose==='tiles')pose='front'
+  $('roofPick').lastElementChild.hidden=filter!=='oldtown'
   const items=bucket(filter)
   choose($('family'),groups.findIndex(([k])=>k===filter),i=>{filter=groups[i][0];render(true)})
   choose($('roofPick'),poses.indexOf(pose),i=>{pose=poses[i];render(true)})
@@ -67,10 +69,10 @@ function buildings(){
    const district=vale.find(d=>d.code===item.code?.slice(0,2))
    const src=item.file?'./solo-'+item.type+'-'+pose+'.webp':'./'+(pose==='front'?'home':pose)+'-'+item.type+'.webp'
    const url=studio+'model='+item.type+(pose==='front'?'':'&pose='+pose)
-   const extra=item.fantasy?'<div class="orbit-actions"><button type="button" data-orbit="'+item.type+'" aria-label="环看'+item.name+'">环看昼夜</button><a href="'+url+'">三维蓝图 ↗</a></div>':district?'<a class="context" href="'+studio+'study='+district.code+'&spot='+item.spot+'&view=detail">在聚落中看 · '+item.use+' ↗</a>':'<a class="context" href="'+url+'">打开独立蓝图 ↗</a>'
-   return '<article id="model-'+item.type+'"><a href="'+url+'"><img width="680" height="640" loading="lazy" src="'+src+'" alt="'+item.name+' · '+$('roofPick').children[poses.indexOf(pose)].textContent+'"><span class="badge">'+(item.fantasy?'日系幻想':district?.name||'独立地标')+'</span><section><h2>'+item.name+'</h2><p>'+item.note+'</p></section></a>'+extra+'</article>'
+   const extra=item.oldtown?'<div class="orbit-actions"><a href="?category=building&family=oldtown&homes='+(pose==='tiles'?'eaves':'tiles')+'#model-'+item.type+'">'+(pose==='tiles'?'看檐下':'看屋顶')+'</a><a href="'+url+'">三维蓝图 ↗</a></div>':item.fantasy?'<div class="orbit-actions"><button type="button" data-orbit="'+item.type+'" aria-label="环看'+item.name+'">环看昼夜</button><a href="'+url+'">三维蓝图 ↗</a></div>':district?'<a class="context" href="'+studio+'study='+district.code+'&spot='+item.spot+'&view=detail">在聚落中看 · '+item.use+' ↗</a>':'<a class="context" href="'+url+'">打开独立蓝图 ↗</a>'
+   return '<article id="model-'+item.type+'"><a href="'+url+'"><img width="680" height="640" loading="lazy" src="'+src+'" alt="'+item.name+' · '+$('roofPick').children[poses.indexOf(pose)].textContent+'"><span class="badge">'+(item.oldtown?'西幻街屋':item.fantasy?'日系幻想':district?.name||'独立地标')+'</span><section><h2>'+item.name+'</h2><p>'+item.note+'</p></section></a>'+extra+'</article>'
   }).join('')
-  $('models').classList.toggle('fantasy-only',filter==='fantasy')
+  $('models').classList.toggle('fantasy-only',filter==='fantasy'||filter==='oldtown')
   for(const b of $('models').querySelectorAll('[data-orbit]')){
    const item=models.find(x=>x.type===b.dataset.orbit)
    b.onclick=()=>openTurntable(item,pose)

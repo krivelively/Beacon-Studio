@@ -132,7 +132,7 @@ let modelItem=null
 function inspectRoof(view){
  const item=modelItem
  const jump=$('#district')
- if(!['front','rear','eaves'].includes(view))view='front'
+ if(!['front','rear','eaves'].includes(view)&&!(item.oldtown&&view==='tiles'))view='front'
  jump.value=view
  S.portrait(item,view)
  const u=new URL(location)
@@ -148,6 +148,7 @@ async function showModel(item,view='front'){
  const selector=$('#district')
  selector.hidden=false
  selector.innerHTML='<option value="front">整栋外观</option><option value="eaves">檐下仰视</option><option value="rear">后坡与背檐</option>'
+ if(item.oldtown)selector.add(new Option('屋顶细节','tiles'))
  selector.onchange=()=>inspectRoof(selector.value)
  inspectRoof(view)
  const u=new URL(location);u.searchParams.set('model',item.type);window.history.replaceState(null,'',u)
@@ -324,7 +325,7 @@ function wire(){
  }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
-  if(modelItem){location.href='./?category=building'+(modelItem.fantasy?'&family=fantasy':'')+'&homes='+$('#district').value+'#model-'+modelItem.type;return}
+  if(modelItem){location.href='./?category=building'+(modelItem.oldtown?'&family=oldtown':modelItem.fantasy?'&family=fantasy':'')+'&homes='+$('#district').value+'#model-'+modelItem.type;return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  if(!$('#roomBar').hidden){
