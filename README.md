@@ -10,7 +10,7 @@
 
 [16 栋民居的檐下近照](https://krivelively.github.io/Beacon-Studio/?homes=eaves#housing)　·　[银桥谷城领主庄园](https://krivelively.github.io/Beacon-Studio/?region=G3&angle=court)
 
-在房型区切换整栋外观与檐下仰视。点图片进入工作台，还可以从视角菜单看后坡与背檐。主檐向外挑，转角处用深色木梁包住椽头，倒置楼梯承接墙柱。三座领主庄园分别采用双山墙、错层石板屋脊和红瓦尖塔。
+在房型区切换整栋外观、檐下仰视和[后坡与背檐](https://krivelively.github.io/Beacon-Studio/?homes=rear#housing)。点图片进入工作台。主檐向外挑，转角处用深色木梁包住椽头，倒置楼梯承接墙柱。三座领主庄园分别采用双山墙、错层石板屋脊和红瓦尖塔。
 
 造型参考了[威斯敏斯特大厅木拱架](https://www.parliament.uk/about/living-heritage/building/palace/westminsterhall/architecture/the-hammer-beam-roof-/)、[博讷主庭院的木廊与老虎窗](https://musee.hospices-de-beaune.com/sites/musee/files/2022-06/Dossier%20de%20pr%C3%A9sentation%20-%20H%C3%B4tel-Dieu%20de%20Beaune%20-%20Hospices%20Civils%20de%20Beaune_0.pdf#page=5)和[布鲁日钟楼与市集大厅](https://press.visitbruges.be/en/experiencing-bruges/storylines/unesco-world-heritage/belfry)。塔尖、层高和瓦色按幻想中世纪风格设计。
 

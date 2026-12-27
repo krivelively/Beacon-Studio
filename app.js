@@ -221,7 +221,7 @@ function wire(){
  }
  if(marches.find(t=>t.file===source))$('#back').href='./?region='+marches.find(t=>t.file===source).code
  $('#gallery').onclick=()=>{if(!maySwitch())return
-  if(modelItem){location.href='./?homes='+($('#district').value==='eaves'?'eaves':'front')+'#housing';return}
+  if(modelItem){location.href='./?homes='+$('#district').value+'#housing';return}
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  const pick=Number($('#district').value)

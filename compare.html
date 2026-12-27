@@ -1,60 +1,7 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>屋檐对照 · 灯塔沙盘</title><link rel="icon" href="./mark.svg">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#edf4f2;color:#153638;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}main,nav{max-width:1350px;width:94%;margin:auto}
-header,select,button{background:white}header{border-bottom:1px solid #cde1db}
-nav,.tools,.options,button,a{display:flex;align-items:center;gap:8px}nav,.tools{justify-content:space-between}nav{height:58px}a{text-decoration:none;color:#066f62;font-weight:600}nav strong{display:flex;align-items:center;gap:10px;font-size:17px}
-.tools{flex-wrap:wrap;margin:20px 0 13px}h1{font-size:24px;margin:0 0 3px}p{margin:0;color:#47665e;font-size:14px}
-select,button{border:1px solid #c3d9d3;font:inherit;color:#143f3d;min-height:38px;border-radius:8px;padding:6px 13px;cursor:pointer}button[aria-pressed=true]{color:white;background:#086c61;border-color:#086c61}button:hover,a:hover{filter:brightness(.87)}
-.options{flex-wrap:wrap}.images{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:auto;position:relative}
-figure{margin:0;overflow:hidden;position:relative;border-radius:12px;background:#ccdad6}
-figure img{width:100%;aspect-ratio:680/640;display:block}figcaption{position:absolute;top:10px;left:10px;color:white;border-radius:5px;background:#193235dd;padding:4px 11px;font-weight:bold;font-size:14px}
-figure+figure figcaption{right:10px;left:auto;background:#046555eb}.manor img{aspect-ratio:1220/850}
-.split{display:block;width:min(100%,76vh);--cut:50%}.manor.split{width:min(100%,100vh)}
-.split figure+figure{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
-.split input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:1;touch-action:pan-y}.split:focus-within{outline:3px solid #23ad98}
-.split i{position:absolute;left:var(--cut);inset-block:0;width:3px;background:#fff;pointer-events:none;box-shadow:0 0 4px #18363180}
-.split i:after{content:"↔";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;width:38px;height:38px;border-radius:50%;color:#184a43;font:24px/38px system-ui;text-align:center;box-shadow:0 1px 6px #132a3d44}
-.images:not(.split) input,.images:not(.split) i{display:none}
-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 0 24px}
-[hidden]{display:none}#brief{min-height:22px}
-@media(max-width:680px){nav strong,body{font-size:14px}h1{font-size:21px}.tools{margin-top:13px}button,select{padding:5px 9px}.options{gap:5px}.images:not(.split){grid-template-columns:1fr}figcaption{font-size:12px}}
-</style></head><body>
-<header><nav><strong><img width="31" height="31" src="./mark.svg" alt="">灯塔沙盘　/　屋檐对照</strong><a href="./?homes=eaves#housing">返回图鉴 ↗</a></nav></header>
-<main><div class="tools"><div><h1 id="title"></h1><p>同机位、同焦距、同日照　·　<span id="brief"></span></p></div>
-<div class="options"><select aria-label="建筑" id="which"></select><button data-p="front">整栋</button><button data-p="eaves">檐下</button><button data-p="rear">后坡</button><button id="view">拖动对比</button></div></div>
-<div id="images" class="images"><figure><img id="old" alt="改造前"><figcaption>改造前</figcaption></figure><figure><img id="new" alt="改造后"><figcaption>改造后</figcaption></figure><input type="range" min="0" max="100" value="50" aria-label="左右拖动查看改造前后"><i></i></div>
-<footer><div class="options"><button id="prev">← 上一栋</button><button id="next">下一栋 →</button></div><a id="studio">进入新版三维沙盘 ↗</a></footer></main>
-<script type="module">
-import homes from './homes.js'
-const $=s=>document.querySelector(s),url=new URL(location),q=url.searchParams
-const sel=$('#which'),root=$('#images'),range=$('input')
-let i=q.has('id')?Number(q.get('id')):3
-if(!Number.isInteger(i)||i<0||i>16)i=3
-let pose=['front','rear','eaves'].includes(q.get('pose'))?q.get('pose'):'eaves'
-let split=q.has('split')?q.get('split')==='1':innerWidth<680
-const names=homes.map(t=>t.name).concat('银桥谷城庄园')
-names.forEach((t,n)=>sel.add(new Option(t,n)))
-function draw(){
- const court=i===16,key=court?'court':pose
- sel.value=i
- $('#title').textContent=names[i]+' · '+({front:'整栋外观',eaves:'檐下仰视',rear:'后坡与背檐',court:'领主庄园'})[key]
- $('#new').src=court?'./G3-court.webp':'./'+(key==='front'?'home':key)+'-'+i+'.webp'
- $('#old').src='./before-'+key+'-'+i+'.webp'
- $('#studio').href=court?'./studio.html?study=G3&view=detail&spot=0':'./studio.html?model='+i+'&pose='+pose
- root.classList.toggle('manor',court);root.classList.toggle('split',split)
- $('#brief').textContent=split?'左右拖动分界线':'左图为旧版，右图为新版'
- if(!split&&innerWidth<680)$('#brief').textContent='上图为旧版，下图为新版'
- $('#view').textContent=split?'并排对比':'拖动对比'
- for(const btn of document.querySelectorAll('[data-p]')){
-  btn.hidden=court;btn.setAttribute('aria-pressed',btn.dataset.p===pose);btn.onclick=()=>{pose=btn.dataset.p;draw()}
- }
- q.set('id',i);q.set('pose',pose);q.set('split',split?'1':'0');history.replaceState(null,'',url)
-}
-range.oninput=()=>root.style.setProperty('--cut',range.value+'%')
-sel.onchange=()=>{i=+sel.value;draw()}
-$('#prev').onclick=()=>{i=(i+16)%17;draw()}
-$('#next').onclick=()=>{i=(i+1)%17;draw()}
-$('#view').onclick=()=>{split=!split;range.value=50;range.oninput();draw()}
-draw()
-</script></body></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>灯塔沙盘 · 最新房型</title>
+<a href="./?homes=eaves#housing">打开最新房型</a>
+<script>
+const q=new URLSearchParams(location.search)
+const pose=['front','rear'].includes(q.get('pose'))?q.get('pose'):'eaves'
+location.replace('./'+(q.get('id')==='16'?'?region=G3&angle=court':'?homes='+pose+'#housing'))
+</script></html>
