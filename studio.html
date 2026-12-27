@@ -33,6 +33,12 @@
 <button id="help" title="操作帮助"><i data-lucide="circle-help"></i></button></div>
 <div id="tray" class="card"></div>
 <footer><span><i data-lucide="box"></i><strong id="count">0</strong> 方块</span><span id="dims"></span><div class="gap"></div><span id="hint">左键旋转　右键平移　滚轮缩放</span><div class="gap"></div><span class="version"><em></em>Java 1.21.1</span></footer>
+<div id="walk" class="card" hidden>
+<select id="originGate" aria-label="进城方向"><option>南门</option><option>西门</option><option>北门</option><option>东门</option></select>
+<button id="retreat" aria-label="后退五格">−</button>
+<input id="pace" type="range" min="0" value="0" step="1" aria-label="街道行进位置">
+<button id="advance" aria-label="前进五格">＋</button><output id="completed"></output><span>市集</span>
+<button id="leaveWalk" aria-label="退出沿街预览">×</button></div>
 <button class="card" id="readNotice" hidden>阅读公告</button>
 <aside id="panel" class="card" hidden></aside>
 <div id="notify" hidden></div><div id="loader"><div class="welcome">

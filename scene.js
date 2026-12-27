@@ -210,7 +210,10 @@ export function streetView(code,idx=0,above=false){
  if(plan?.region && camera.aspect<1.1)camera.fov=Math.min(95,camera.fov+16)
  camera.updateProjectionMatrix()
  scene.fog.near=above?95:64;scene.fog.far=above?260:190
- ctl.target.set(...v.slice(0,3));localSun=plan?.region && idx<2&&!above?ctl.target.clone():null;light();camera.position.set(...v.slice(3));ctl.update();invalidate()
+ const nearStreet=plan&&code.endsWith('3')&&(idx<2||idx>=plan.views.length-10)
+ ctl.target.set(...v.slice(0,3))
+ localSun=!above&&(nearStreet||(plan?.region&&idx<2))?ctl.target.clone():null
+ light();camera.position.set(...v.slice(3));ctl.update();invalidate()
 }
 let village=false
 export function home(which='perspective',fit=false,study=village){
@@ -295,3 +298,16 @@ export function portrait(item,pose='front'){
 
 
 
+
+// The route is surveyed on the surface blocks. Smooth look-ahead separately from eye height.
+export function onRoad(line,index,spring){
+ const at=i=>line[Math.min(line.length-1,Math.max(0,i))]
+ const [x,y,z]=at(index), eye=(y*2+at(index-1)[1]+at(index+1)[1])/4+3.15
+ const [a,b,c]=at(index+9)
+ const t=Math.min(1,(line.length-index-1)/11)
+ camera.fov=camera.aspect<1?83:69;camera.updateProjectionMatrix()
+ camera.position.set(x+.5,eye,z+.5)
+ ctl.target.set(a*t+spring[0]*(1-t)+.5,(b+3.5)*t+(spring[1]+4)*(1-t),c*t+spring[2]*(1-t)+.5)
+ if(!localSun||localSun.distanceToSquared(ctl.target)>576){localSun=ctl.target.clone();light()}
+ scene.fog.near=58;scene.fog.far=165;ctl.update();invalidate()
+}

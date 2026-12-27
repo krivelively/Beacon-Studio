@@ -6,6 +6,14 @@
 
 浏览高山、河谷和盆地三种地形的村庄、部落和城镇，切换鸟瞰、庄园和地标机位。图鉴可直接查看。工作台可调整光影、剖切楼层、改建和导出 .plan 蓝图。
 
+## 从城门到市集
+
+[银桥谷城南门](https://krivelively.github.io/Beacon-Studio/studio.html?study=G3&gate=0)　·　[会馆与摊棚](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=7#life)　·　[四城街巷](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=8#life)
+
+每座城有 10 个街景机位。打开「沿主街进城」，选择一座城门，拖动滑块或用加减键分段前进。主街通向商会市集，支路串联作坊和仓库，较窄的土路通往住宅和田地。路线以原始蓝图为准，预览不模拟车身碰撞。
+
+云脊要塞有山路木材场，银桥谷城沿东街修了洗衣渠，镜湖盆城有带果架的长廊，银冠城把织机和染缸放在晾布架下。街道设计参考[亨利镇保护区评估中的沿街用地](https://www.southoxon.gov.uk/wp-content/uploads/sites/2/2023/01/HenleyCAA_19January2023.pdf#page=17)和[弗赖堡老城的水渠](https://visit.freiburg.de/en/freiburger-baechle)。
+
 ## 屋檐与山墙
 
 [16 栋民居的檐下近照](https://krivelively.github.io/Beacon-Studio/?homes=eaves#housing)　·　[银桥谷城领主庄园](https://krivelively.github.io/Beacon-Studio/?region=G3&angle=court)

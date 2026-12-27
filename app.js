@@ -1,4 +1,5 @@
 import {readPlan,planList,resetAssets} from './local-resources.js'
+import routes from './ways.js'
 import marches from './marches.js'
 import {letters,noticeHTML} from './bulletins.js'
 import samples from './studies.js'
@@ -95,15 +96,17 @@ function plan(text,label,file){
  const total=vox.length;vox.length=0
  clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,studies.some(st=>st.file===source)||total>65000);update()
  modelItem=null
+ $('#walk').hidden=true
  $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
  const jump=$('#district')
  jump.hidden=!picked?.views
  jump.innerHTML='<option value="">地标导航</option>'+(picked?.views||[]).map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')
- jump.onchange=()=>{if(!jump.value)$('[data-view=perspective]').click();else $('[data-view=detail]').click()}
+ if(routes[picked?.code])jump.insertAdjacentHTML('beforeend','<option value="walk">沿主街进城</option>')
+ jump.onchange=()=>{if(jump.value==='walk')beginRoute(picked.code);else if(!jump.value)$('[data-view=perspective]').click();else $('[data-view=detail]').click()}
  if(picked||new URL(location).searchParams.has('study')||new URL(location).searchParams.has('model')){
   const url=new URL(location)
-  url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model');url.searchParams.delete('pose')
+  url.searchParams.delete('gate');url.searchParams.delete('step');url.searchParams.delete('view');url.searchParams.delete('spot');url.searchParams.delete('model');url.searchParams.delete('pose')
   if(picked)url.searchParams.set('study',picked.code);else url.searchParams.delete('study')
   window.history.replaceState(null,'',url)
  }
@@ -214,6 +217,31 @@ function click(e){
  if(size>950000||!size)return toast('沙盘需保留 1 至 950,000 格')
  commit(edits);S.highlight(null)
 }
+function beginRoute(code,gate=0,step=0){
+ const bar=$('#walk'),selector=$('#originGate'),input=$('#pace'),data=routes[code]
+ close();tool('view');$('#readNotice').hidden=true
+ $('#district').value='walk';bar.hidden=false
+ each('[data-view]',b=>b.classList.toggle('active',b.dataset.view==='detail'))
+ selector.selectedIndex=[0,1,2,3].includes(gate)?gate:0
+ function move(save=true){
+  const line=data.ways[selector.selectedIndex],i=+input.value
+  S.onRoad(line,i,data.spring)
+  $('#completed').textContent=Math.round(i*100/(line.length-1))+'%'
+  if(save){
+   const u=new URL(location)
+   u.searchParams.delete('view');u.searchParams.delete('spot')
+   u.searchParams.set('gate',selector.selectedIndex);u.searchParams.set('step',i)
+   window.history.replaceState(null,'',u)
+  }
+ }
+ function enter(i){input.max=data.ways[selector.selectedIndex].length-1;input.value=i||0;move()}
+ selector.onchange=()=>enter(0)
+ input.oninput=()=>move(false);input.onchange=()=>move()
+ $('#advance').onclick=()=>{input.stepUp(5);move()}
+ $('#retreat').onclick=()=>{input.stepDown(5);move()}
+ $('#leaveWalk').onclick=()=>$('#home').click()
+ enter(step)
+}
 function wire(){
  $('#readNotice').onclick=()=>{
   const id=studies.find(r=>r.file===source)?.code
@@ -225,7 +253,10 @@ function wire(){
  const town=studies.find(t=>t.file===source)
  const start=town?.views?.findIndex(([v])=>v==='市集喷泉')??-1
  const pick=Number($('#district').value)
- if(start>=0 && pick>=start && pick<start+7){
+ if(start>=0 && !$('#walk').hidden){
+  location.href='./?life='+town.code+'&scene=9#life';return
+ }
+ if(start>=0 && pick>=start && pick<start+10){
   location.href='./?region='+town.code+'&life='+town.code+'&scene='+(pick-start)+'#life'
   return
  }
@@ -258,6 +289,8 @@ function wire(){
    if(['perspective','detail'].includes(b.dataset.view)){close();inspectRoof(b.dataset.view==='perspective'?'front':'eaves');return}
    const u=new URL(location);u.searchParams.delete('pose');window.history.replaceState(null,'',u)
   }
+  $('#walk').hidden=true
+  if($('#district').value==='walk')$('#district').value=''
   const street=id&&b.dataset.view==='detail'
   const spot=Number($('#district').value)||0
   const name=studies.find(r=>r.code===id)?.views?.[spot]?.[0]
@@ -266,6 +299,7 @@ function wire(){
   if(street)S.streetView(id,spot);else {S.home(b.dataset.view);$('#district').value=''}
   if(id){
    const url=new URL(location)
+   url.searchParams.delete('gate');url.searchParams.delete('step')
    if(street&&spot)url.searchParams.set('spot',spot);else url.searchParams.delete('spot')
    if(street)url.searchParams.set('view','detail');else url.searchParams.delete('view')
    window.history.replaceState(null,'',url)
@@ -300,6 +334,7 @@ try{
  if(model)await showModel(model);else await load(sample?.file||(await planList())[0]);
  if(sample?.views&&params.has('spot'))$('#district').value=params.get('spot')
  if(sample&&params.get('view')==='detail')$('[data-view=detail]').click()
+ if(!model&&routes[sample?.code]&&params.has('gate'))beginRoute(sample.code,+params.get('gate'),+params.get('step'))
  if(['gold','night'].includes(params.get('time')))S.light(params.get('time'))
  $('#loader').hidden=true
 }catch(e){console.error(e);$('#loadStatus').textContent='加载失败 · '+e.message}

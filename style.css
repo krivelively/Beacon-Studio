@@ -64,3 +64,10 @@ select{max-width:170px;font-size:13px;padding:3px 6px}#notify{position:absolute;
 #gallery{color:#087b6f;background:#ebf6f3}@media(max-width:980px){#gallery span{display:none}#gallery{padding:0 5px}}
 #district{font:600 13px "Microsoft YaHei";color:#116353;background:#e1f4ef;border:none;padding:0 7px;border-radius:7px;margin-right:4px;cursor:pointer}
 @media(max-width:620px){#district{position:absolute;right:0;top:46px;height:34px}}
+
+#walk{position:fixed;top:calc(var(--height) + 20px);left:20px;display:flex;gap:8px;align-items:center;padding:7px 10px;color:#143d39}
+#walk select{border:0;background:#e1f4ef;font-weight:600;border-radius:5px;padding:4px;color:#116353}
+#walk input{width:min(15vw,200px);accent-color:#167562;cursor:pointer}
+#walk button{padding:4px 6px;height:27px;font-size:13px}#walk output{font-size:12px;min-width:32px;text-align:center}
+@media(max-width:1000px){#walk{left:12px;top:calc(var(--height) + 74px);gap:4px}}
+@media(max-width:620px){#walk{top:calc(var(--height) + 112px);padding:5px 6px}#walk input{width:18vw}#walk span{display:none}#walk select{font-size:12px}}
