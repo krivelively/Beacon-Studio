@@ -1,5 +1,5 @@
 export default {
- code:'K3',file:'44 云瀑城',name:'云瀑城',region:'海崖山城',scale:2,count:928956,buildings:164,
+ code:'K3',file:'44 云瀑城',name:'云瀑城',region:'海崖山城',scale:2,count:933717,buildings:164,
  views:[
  ['港湾远眺',[0,85,2,84,164,581]],
  ['双灯塔港',[-23,66,11,-64,32,252]],

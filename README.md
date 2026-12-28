@@ -4,6 +4,12 @@
 
 [查看四城街景](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=10#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
 
+## [八城步行图](https://krivelively.github.io/Beacon-Studio/streets.html)
+
+选择城市，点击青色门点即可查看从起点到门前的路线、距离与高差。可以拖动平移、缩放，也可以复制地址分享指定路线，例如[云瀑城西坡](https://krivelively.github.io/Beacon-Studio/streets.html?city=K3&door=104)。查看步行图无需加载客户端材质。
+
+八座城重新铺设了主街、支巷和坡道。按蓝图中的地面、台阶、转弯平台和头顶净空检查，1,206 扇门均可沿铺装步行到达，不需要跳跃或爬梯。双开门按两扇统计。图鉴照片保留原有机位，最新道路以三维蓝图和步行图为准。
+
 ## 按建筑类型浏览
 
 | 图鉴 | 收录内容 |
@@ -19,7 +25,7 @@
 
 ## [圣洛迦城 · 长廊街区](https://krivelively.github.io/Beacon-Studio/?category=town&region=M3)
 
-沿广场西街走过双层拱廊、书铺与钟楼，往北穿过红瓦街巷，河边有木廊和屋顶露台。363 栋街屋、主教堂和修道院共计 365 栋。31 处井台与庭院、桥梁和城防设施另计。蓝图共 936,219 格，主要展示建筑外观，部分店铺设有门厅与柜台。
+沿广场西街走过双层拱廊、书铺与钟楼，往北穿过红瓦街巷，河边有木廊和屋顶露台。363 栋街屋、主教堂和修道院共计 365 栋。31 处井台与庭院、桥梁和城防设施另计。蓝图共 938,219 格，主要展示建筑外观，部分店铺设有门厅与柜台。
 
 图鉴有 16 个实拍视角，使用 Java 1.21.1、Voxy 和 iterationT 光影。点击「下载蓝图」可直接保存 .plan 文件。工作台采用浏览器光照，门默认关闭。
 
@@ -29,7 +35,7 @@
 
 沿南桥过河，穿过双塔城门，在山腰的街市向西走，经过双尖塔教堂就能看到赤龙盘踞的烽火塔。向东登上三孔高架桥，再上两段石阶，就是金冠王堡。王堡广场比桥面高 114 格。
 
-181 栋建筑包括 165 栋木框住宅与店铺、10 座独立城防塔、2 座风车、1 座水磨和 3 处主要地标。模型包含 944,811 个方块，赤龙、风车、钟面和水轮为静态造景。网页有 13 个视角和 5 条可切换的步行路线。
+181 栋建筑包括 165 栋木框住宅与店铺、10 座独立城防塔、2 座风车、1 座水磨和 3 处主要地标。模型包含 949,113 个方块，赤龙、风车、钟面和水轮为静态造景。网页有 13 个视角和 5 条可切换的步行路线。
 
 [玫瑰花窗](https://krivelively.github.io/Beacon-Studio/?category=town&region=L3&angle=rose)　·　[赤翼烽塔](https://krivelively.github.io/Beacon-Studio/?category=town&region=L3&angle=dragon)　·　[过桥登堡](https://krivelively.github.io/Beacon-Studio/studio.html?study=L3&gate=0)
 
@@ -39,7 +45,7 @@
 
 [月夜](https://krivelively.github.io/Beacon-Studio/?category=town&region=K3&angle=night)　·　[峡谷长桥](https://krivelively.github.io/Beacon-Studio/?category=town&region=K3&angle=water)　·　[从港口登顶](https://krivelively.github.io/Beacon-Studio/studio.html?study=K3&gate=0)　·　[步行到观星台](https://krivelively.github.io/Beacon-Studio/studio.html?study=K3&gate=1)
 
-全图有 151 栋住宅与商铺，加上王宫、修院、观星台、三座风车、五座独立塔楼与两座港口灯塔，共 164 处建筑。附属塔、桥头堡、城门、摊位和船只未另计。全景和夜景来自同一张 928,956 格的蓝图。海面远景和远山由工作台渲染，地形是连续表层。风车、星环与帆船为静态造景。图鉴无需客户端，打开大型蓝图建议用支持硬件加速的电脑。
+全图有 151 栋住宅与商铺，加上王宫、修院、观星台、三座风车、五座独立塔楼与两座港口灯塔，共 164 处建筑。附属塔、桥头堡、城门、摊位和船只未另计。更新后的蓝图共 933,717 格。海面远景和远山由工作台渲染，地形是连续表层。风车、星环与帆船为静态造景。图鉴无需客户端，打开大型蓝图建议用支持硬件加速的电脑。
 
 ## [风铃坂 · 日系幻想山城](https://krivelively.github.io/Beacon-Studio/?category=town&region=J3)
 

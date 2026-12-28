@@ -110,6 +110,8 @@ function plan(text,label,file){
  $('#walk').hidden=true;$('#roomBar').hidden=true
  $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
+ $('#walkMap').hidden=!(picked && (routes[picked.code]||picked===logge))
+ $('#walkMap').onclick=()=>window.open('./streets.html?city='+picked.code,'_blank','noopener')
  const jump=$('#district')
  jump.hidden=!picked?.views
  jump.innerHTML='<option value="">地标导航</option>'+(picked?.views||[]).map(([v],i)=>'<option value="'+i+'">'+v+'</option>').join('')

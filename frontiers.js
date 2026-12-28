@@ -159,6 +159,8 @@ async function settlements(){
   })
   $('heroLabel').textContent=place===logge?'圣洛迦城 · 长廊街区':name
   $('heroText').textContent=stories[code[0]][+codeGroup-1]
+  $('atlasLink').hidden=!town
+  if(town)$('atlasLink').href='./streets.html?city='+code
   $('heroData').textContent=count.toLocaleString('zh-CN')+' 格'
   $('focusPic').src='./'+code+'-'+key+(place.keys?'.webp':'.webp')
   $('focusPic').alt=name+' · '+caption

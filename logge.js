@@ -17,7 +17,7 @@ const frames=[
  ["night","夜灯","廊下灯火",[-70,23,17,-52,26,27],48]
 ]
 export default {
- code:'M3',file:'49 圣洛迦城长廊街区',name:'圣洛迦城',region:'长廊街区',scale:2,count:936219,buildings:365,
+ code:'M3',file:'49 圣洛迦城长廊街区',name:'圣洛迦城',region:'长廊街区',scale:2,count:938219,buildings:365,
  views:frames.map(([,,name,v])=>[name,v]),keys:frames.map(r=>r[0]),fov:frames.map(r=>r[4]),
  angles:frames.map(([key,label],i)=>[key,label,i])
 }
