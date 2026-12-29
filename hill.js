@@ -1,5 +1,5 @@
 export default {
- code:'J3',file:'43 风铃坂',name:'风铃坂',region:'日系幻想',scale:2,count:349698,buildings:62,farms:8,
+ code:'J3',file:'43 风铃坂',name:'风铃坂',region:'日系幻想',scale:2,count:352516,buildings:62,farms:8,
  views:[
  ['山城远眺',[0,36,-4,119,113,338],[0,30,-2,-170,180,300]],
  ['南门石桥',[0,33,54,2,11,138],[0,18,85,32,36,120]],

@@ -111,6 +111,8 @@ function plan(text,label,file){
  $('#readNotice').hidden=true
  const picked=studies.find(st=>st.file===source)
  $('#walkMap').hidden=!(picked && (routes[picked.code]||picked===logge))
+ $('#toneCompare').hidden=$('#walkMap').hidden
+ $('#toneCompare').onclick=()=>window.open('./tones.html?city='+picked.code,'_blank','noopener')
  $('#walkMap').onclick=()=>window.open('./streets.html?city='+picked.code,'_blank','noopener')
  const jump=$('#district')
  jump.hidden=!picked?.views

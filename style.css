@@ -82,4 +82,7 @@ select{max-width:170px;font-size:13px;padding:3px 6px}#notify{position:absolute;
 #projectList small{margin-left:auto;color:#687f7a;font-size:11px}
 #panel.projects{max-height:calc(100dvh - var(--height) - 28px)}
 
-#walkMap{color:#087b6f}#walkMap[hidden]{display:none}@media(max-width:1100px){#walkMap span{display:none}#walkMap{padding:0 4px}}
+#walkMap,#toneCompare{color:#087b6f}
+@media(max-width:1190px){#toneCompare span,#walkMap span{display:none}#toneCompare,#walkMap{padding:0 4px}}
+@media(max-width:700px){header:has(#toneCompare:not([hidden])) .brand{display:none}header:has(#toneCompare:not([hidden])) #project{min-width:0}header:has(#toneCompare:not([hidden])) .sep{display:none}}
+@media(max-width:380px){header:has(#toneCompare:not([hidden])) button{min-width:31px;padding:0 4px}}

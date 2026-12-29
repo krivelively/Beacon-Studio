@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灯塔沙盘 · 八城街景对照</title>
+<style>
+*{box-sizing:border-box}body{background:#f2efe5;color:#303a30;font-family:"Microsoft YaHei",sans-serif;margin:0}main{max-width:1152px;margin:auto;padding:26px 30px}nav,header,footer,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}small{font:bold 13px system-ui;letter-spacing:3px;color:#667565}a{color:#235c50;font-size:14px}nav{margin:16px 0 22px;border-block:1px solid #cad0c2;padding:10px 0;gap:3px}button{background:none;color:inherit;font-weight:500;font-family:inherit;font-size:15px;cursor:pointer;border:0;border-radius:5px;padding:8px 13px}button:hover{background:#e1e6da}button[aria-pressed=true]{background:#275849;color:white}h1{font:700 31px "SimSun",serif;margin:0}p{font-size:15px;line-height:1.7;margin:8px 0;color:#526153}.bar{justify-content:space-between}#angles{display:flex;flex-wrap:wrap;gap:3px}#angles button{font-size:14px;padding:6px 10px}figure{margin:15px 0;position:relative;overflow:hidden;border-radius:8px;aspect-ratio:1152/736;background:#dfddd1;--split:34%}img{display:block;position:absolute;width:100%;top:0}#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}figure label{position:absolute;background:#162720da;color:white;padding:6px 10px;top:13px;font-size:13px;border-radius:4px;pointer-events:none}#line{position:absolute;top:0;bottom:0;left:var(--split);height:100%;width:2px;background:white;pointer-events:none}#line span{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);background:white;color:#334732;font-size:21px;line-height:34px;width:34px;border-radius:50%;text-align:center}input{margin:0;width:100%;height:100%;position:absolute;opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:2px solid #49846b}footer{font-size:13px;color:#546556}footer button{color:#285d4e;border:1px solid #bac6b8;font-size:14px;margin-left:6px}@media(max-width:650px){main{padding:16px 12px}h1{font-size:24px}nav button{padding:7px;font-size:14px}#angles button{padding:5px}figure label{font-size:11px}p{font-size:14px}}
+.links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}a{text-underline-offset:4px}#line span{box-shadow:0 1px 6px #0004}figure[aria-busy=true] img{visibility:hidden}figure[aria-busy=true]::before{content:"正在载入同机位街景…";position:absolute;top:43%;left:0;width:100%;text-align:center;color:#405346}#problem{color:#8b372f}
+</style></head><body>
+<main><header><small>灯塔沙盘　/　八城街景对照</small><div class="links"><a id="gallery">城镇图鉴</a><a id="map">步行图</a><a id="go" target="_blank" rel="noopener">三维沙盘 ↗</a></div></header>
+<nav></nav><div class="bar"><h1></h1><div id="angles"></div></div><p id="caption"></p>
+<p id="problem" role="alert" hidden>当前街景加载失败，请刷新重试。</p><figure><img id="now" alt="调整后的街景"><img id="old" alt="原步行版街景"><label style="left:12px">改造前</label><label style="right:12px">改造后</label><div id="line"><span>↔</span></div><input type="range" aria-label="改造前画面占比" min="0" max="100" value="34"></figure>
+<footer>同一机位与日光设置，拖动分界线查看细节。<div><button onclick="split(100)">改造前</button><button onclick="split(50)">对照</button><button onclick="split(0)">改造后</button></div></footer>
+</main>
+<script>
+const cards=[
+[45,'赤翼城','L3','南桥街区用暖陶瓦、灰绿凝灰岩和浅木梁。两列石阶从店铺间穿过，后排沿挡墙横向登坡。','南桥全景','两店之间','沿墙长阶','巷口近景'],
+[44,'云瀑城','K3','褪色铜绿与砖红屋顶，窗下设花槽。高处街基向山坡退让，低处用碎石与绿篱收边。','临港街屋','山腰石桥','商铺近景'],
+[43,'风铃坂','J3','深茶木与青瓦搭配，降低铜饰和摊棚的饱和度，保留樱花作为主色。','集市','西坡','街边'],
+[49,'圣洛迦城','M3','旧红瓦与浅陶瓦分片铺设，用奶油色、杏色与浅石灰墙面区分相邻街屋。','长廊街','河岸','钟楼街'],
+[36,'云脊要塞','F3','浅色石瓦、蜂蜜木和灰泥墙，保留钟楼的铜顶。','市集','街边'],
+[39,'银桥谷城','G3','河谷街区以灰绿铜瓦配麦芽色木材，保留深色屋檐。','市集','街边'],
+[42,'镜湖盆城','H3','湖岸以温暖的陶土和苔绿为主，屋脊间保留浅灰。','湖畔','街边'],
+[23,'银冠城','V3','浅橡木、米色灰泥与淡石瓦，搭配低饱和织物。','街区','街边']]
+const $=s=>document.querySelector(s)
+function split(v){$('input').value=v;$('figure').style.setProperty('--split',v+'%');$('label').hidden=v<8;$('label+label').hidden=v>92}
+function buttons(el,items,idx,cb){$(el).replaceChildren(...items.map((v,i)=>{let b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',idx===i);b.onclick=()=>cb(i);return b}))}
+let serial=0
+const base='./'
+function select(i,j=0){
+ const [id,name,code,text,...views]=cards[i]
+ if(!Number.isInteger(j)||j<0||j>=views.length)j=0
+ buttons('nav',cards.map(c=>c[1]),i,k=>select(k))
+ buttons('#angles',views,j,k=>select(i,k))
+ $('h1').textContent=name+' · '+views[j];$('#caption').textContent=text
+ const seq=++serial
+ $('figure').setAttribute('aria-busy','true')
+ $('#problem').hidden=true
+ $('#now').alt=name+' · '+views[j]+' · 改造后'
+ $('#old').alt=name+' · '+views[j]+' · 改造前'
+ $('#now').src='./streetscenes/'+id+'-'+j+'.jpg';$('#old').src='./streetscenes/'+id+'before-'+j+'.jpg'
+ Promise.all([$('#old').decode(),$('#now').decode()]).then(()=>{
+  if(seq===serial)$('figure').setAttribute('aria-busy','false')
+ }).catch(()=>{if(seq===serial){$('figure').setAttribute('aria-busy','false');$('#problem').hidden=false}})
+ $('#go').href=base+'studio.html?study='+code
+ $('#gallery').href=base+'?category=town&region='+code
+ $('#map').href=base+'streets.html?city='+code
+ document.title=name+' · '+views[j]+' · 改造前后对照'
+ if(location.protocol!=='file:')history.replaceState(null,'','?city='+code+'&spot='+j)
+}
+$('input').oninput=e=>split(+e.target.value);const query=new URLSearchParams(location.search)
+select(Math.max(0,cards.findIndex(r=>r[2]===query.get('city'))),Number(query.get('spot')));split(50)
+</script></body></html>
