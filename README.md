@@ -27,6 +27,14 @@ python -B -X utf8 skills/beacon-studio/scripts/beacon.py serve
 
 八座城重新铺设了主街、支巷和坡道。按蓝图中的地面、台阶、转弯平台和头顶净空检查，1,206 扇门均可沿铺装步行到达，不需要跳跃或爬梯。双开门按两扇统计。图鉴照片保留原有机位，最新道路以三维蓝图和步行图为准。
 
+## 升级建筑样板
+
+工作台左上「建筑蓝图」新增「升级建筑」分类，收录第一批 15 份庄园领主式 1–5 级样板：弗兰肯半木构酒馆与驿站各五级，以及酒馆 Lv3 的银桥、江南、赤帆、琥珀、和风对照。入口一律朝南，可在同一地块上看体量如何向后院和楼上生长。生成命令：
+
+```sh
+python -B -X utf8 skills/beacon-studio/scripts/upgrade_city.py skills/beacon-studio/assets/upgrades
+```
+
 ## 按建筑类型浏览
 
 | 图鉴 | 收录内容 |

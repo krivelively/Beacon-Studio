@@ -6,7 +6,7 @@ import hill from './hill.js'
 import redwingRoute from './redwing-route.js'
 import cascadeRoute from './cascade-route.js'
 import hillRoute from './hill-route.js'
-import {categories,categoryOf,landmarks} from './catalogue.js'
+import {categories,categoryOf,landmarks,upgrades} from './catalogue.js'
 import rooms from './rooms.js'
 import roomSet from './chambers.js'
 import cityRoutes from './ways.js'
@@ -175,13 +175,20 @@ async function projects(){
  const list=(await planList()).filter(f=>!/^3[123] /.test(f))
  const sections=categories.map(c=>({...c,items:[]}))
  const custom=[]
+ const upgradeFiles=new Set(upgrades.map(item=>item.file))
+ const upgradeItems=[]
  for(const file of list){
+  if(upgradeFiles.has(file)){
+   upgradeItems.push({file,name:label(file),sample:false})
+   continue
+  }
   const record=studies.find(item=>item.file===file)||landmarks.find(item=>item.file===file)
   const section=sections.find(c=>c.id===categoryOf(record)?.id)
   ;(section?.items||custom).push({file,name:label(file),sample:record?.k!=null})
  }
  for(const group of sections)group.items.sort((a,b)=>Number(a.sample)-Number(b.sample))
  sections[3].items.push(...homes)
+ if(upgradeItems.length)sections.push({id:'upgrade',label:'升级建筑',items:upgradeItems})
  if(custom.length)sections.push({id:'other',label:'其他',items:custom})
  const options=sections.map(c=>'<option value="'+c.id+'">'+c.label+' · '+c.items.length+'</option>').join('')
  if(!show('projects','建筑蓝图','<select id="projectGroup" aria-label="蓝图分类">'+options+'</select><div id="projectList"></div><hr><button class="wide" id="import">'+ico('folder-open')+'导入本地 .plan</button><button class="wide" id="stash">'+ico('save')+'保存当前草稿 · Ctrl S</button><button class="wide" id="recall">'+ico('history')+'恢复草稿 · '+esc(saved()?.title||'暂无')+'</button><button class="wide" id="empty">'+ico('plus')+'新建空白地台</button><button class="wide" id="refresh">'+ico('refresh-cw')+'重载当前蓝图</button>'))return
