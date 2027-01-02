@@ -1,0 +1,4 @@
+interface:
+  display_name: "灯塔沙盘 · Beacon Studio"
+  short_description: "用网页沙盘设计 Minecraft 城镇与单体建筑，生成蓝图并检查通行与方块状态"
+  default_prompt: "请用 $beacon-studio 选择地域风格，制作可导入的建筑蓝图并校验入口。"

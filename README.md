@@ -1,5 +1,16 @@
 # 灯塔沙盘 · Beacon Studio
 
+## [Grok Bot 收 · 灯塔沙盘 Web 工具和建筑风格 Skill](skills/beacon-studio/SKILL.md)
+
+接手时先读 [风格谱系](skills/beacon-studio/references/styles.md) 和 [工作台用法](skills/beacon-studio/references/web.md)。整个 [beacon-studio 文件夹](skills/beacon-studio) 可以独立复制，含 12 个可重建样板、8 份双翼建筑和 [蓝图校验工具](skills/beacon-studio/references/build.md)。网站目录和前端保留在仓库根目录。
+
+在仓库根目录用 Python 3.10+ 执行下列命令，生成水碾坊并启动本地工作台。打开终端给出的地址，在左上菜单导入 `work/mill.plan`。三维预览需自行选择 Java 1.21.1 客户端资源 JAR。
+
+```sh
+python -B -X utf8 skills/beacon-studio/scripts/beacon.py generate 50 work/mill.plan
+python -B -X utf8 skills/beacon-studio/scripts/beacon.py serve
+```
+
 [打开建筑图鉴](https://krivelively.github.io/Beacon-Studio/)　·　[进入三维工作台](https://krivelively.github.io/Beacon-Studio/studio.html)
 
 [查看四城街景](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=10#life)　·　[阅读湖城公告](https://krivelively.github.io/Beacon-Studio/?life=H3&scene=1#life)　·　[参观夜间星晶庭](https://krivelively.github.io/Beacon-Studio/?life=G3&scene=2#life)
