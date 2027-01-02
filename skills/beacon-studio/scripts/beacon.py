@@ -19,6 +19,17 @@ BUILDERS = {**dict.fromkeys(range(3, 6), "fantasy"),
             **dict.fromkeys(range(50, 56), "six_trades"),
             56: "jiangnan56", 57: "port57", 58: "amber58"}
 LIMIT = 64_000_000
+MODS = None
+
+
+def load_mods(path):
+    data = json.loads(Path(path).read_text("utf8"))
+    catalog = {}
+    for block in data.get("blocks", []):
+        catalog[block["id"]] = block.get("properties") or {}
+    if not catalog:
+        raise ValueError("模组目录为空")
+    return catalog
 
 
 def repository(path):
@@ -30,7 +41,21 @@ def repository(path):
 
 @functools.lru_cache(100000)
 def state(token):
-    match = re.fullmatch(r"(?:minecraft:)?([a-z0-9_]+)(?:\[([a-z0-9_=,]+)\])?", token)
+    if MODS is not None:
+        mod = re.fullmatch(r"([a-z0-9_.-]+):([a-z0-9_]+)(?:\[([a-zA-Z0-9_=,]+)\])?", token)
+        if mod and mod[1] != "minecraft":
+            full = f"{mod[1]}:{mod[2]}"
+            if full not in MODS:
+                raise ValueError(f"未知方块 {token!r}")
+            seen = set()
+            props = MODS[full]
+            for arg in (mod[3] or "").split(",") if mod[3] else []:
+                name, _, value = arg.partition("=")
+                if name in seen or (props and name in props and value not in props[name]):
+                    raise ValueError(f"无效或重复属性 {arg!r} / {full}")
+                seen.add(name)
+            return full
+    match = re.fullmatch(r"(?:minecraft:)?([a-z0-9_]+)(?:\[([a-zA-Z0-9_=,]+)\])?", token)
     if not match or match[1] not in STATES:
         raise ValueError(f"未知方块 {token!r}")
     k = match[1]
@@ -168,8 +193,10 @@ def web(folder, port):
 
 
 def main():
+    global MODS
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", type=Path, help="Beacon-Studio repository root")
+    p.add_argument("--mods", type=Path, help="1.21.1 NeoForge 模组方块目录 JSON")
     commands = p.add_subparsers(dest="action", required=True)
     commands.add_parser("list")
     commands.add_parser("serve").add_argument("--port", type=int, default=18431)
@@ -179,10 +206,15 @@ def main():
         cmd.add_argument("output", type=Path)
     cmd = commands.add_parser("check")
     cmd.add_argument("file", type=Path)
+    cmd.add_argument("--mods", type=Path, help="1.21.1 NeoForge 模组方块目录 JSON")
     cmd.add_argument("--connected", action="store_true")
     cmd.add_argument("--clear", type=int, nargs=6, action="append", default=[],
                      metavar=("X0", "Y0", "Z0", "X1", "Y1", "Z1"))
     a = p.parse_args()
+    mods_path = getattr(a, "mods", None)
+    if mods_path:
+        MODS = load_mods(mods_path)
+        state.cache_clear()
     if a.action == "check":
         if any(any(i > j for i, j in zip(b[:3], b[3:])) for b in a.clear):
             raise ValueError("净空最小坐标应在最大坐标之前")

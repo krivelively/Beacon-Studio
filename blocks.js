@@ -1,12 +1,12 @@
 import * as T from 'three'
 export const ns=id=>id.includes(':')?id:'minecraft:'+id
 export const base=id=>ns(id.split('[')[0])
-export function props(s){return Object.fromEntries([...s.matchAll(/([a-z_0-9]+)=([a-z_0-9-]+)/g)].map(m=>[m[1],m[2]]))}
+export function props(s){return Object.fromEntries([...s.matchAll(/([a-zA-Z_0-9]+)=([a-zA-Z_0-9-]+)/g)].map(m=>[m[1],m[2]]))}
 const dirs={east:[1,0,0],west:[-1,0,0],up:[0,1,0],down:[0,-1,0],south:[0,0,1],north:[0,0,-1]}
 const corners={south:[4,5,7,6],north:[1,0,2,3],west:[0,4,6,2],east:[5,1,3,7],up:[6,7,3,2],down:[0,1,5,4]}
 const vec=a=>new T.Vector3(...a)
 const v3=(x,y,z)=>new T.Vector3(x,y,z)
-const isGlow=id=>/:(lantern|torch|wall_torch|shroomlight|glowstone|sea_lantern|ochre_froglight|jack_o_lantern|lava|end_rod|soul_lantern)$/.test(id)
+const isGlow=id=>/:(lantern|torch|wall_torch|shroomlight|glowstone|sea_lantern|ochre_froglight|jack_o_lantern|lava|end_rod|soul_lantern)$/.test(id)||/(lantern|sconce|candle_holder|palace_lantern|streetlight|medieval_lamp|oriental_lantern)$/.test(id)
 const center=v3(.5,.5,.5)
 const test=(q,s)=>!q||Object.entries(q).every(([k,v])=>k==='OR'?v.some(x=>test(x,s)):k==='AND'?v.every(x=>test(x,s)):String(v).split('|').some(x=>x[0]==='!'?s[k]!==x.slice(1):s[k]===x))
 function uvAuto(d,a,b){
@@ -52,7 +52,11 @@ export function catalog(data,atlas){
    if(id==='minecraft:decorated_pot'&&!model.elements?.length)model={...model,elements:pot}
    function tex(t){
     for(let i=0;i<12&&t?.startsWith('#');i++)t=model.textures[t.slice(1)]
-    return t&&tiles[ns(t)]?ns(t):null
+    if(!t)return null
+    const keyed=t.includes(':')?t:(id.includes(':')?id.split(':')[0]+':'+t.replace(/^block\//,'block/'):ns(t))
+    if(tiles[keyed])return keyed
+    if(tiles[ns(t)])return ns(t)
+    return null
    }
    icon=icon||tex('#side')||tex('#all')||tex('#particle')
    const rot=new T.Euler(-(variant.x||0)*Math.PI/180,-(variant.y||0)*Math.PI/180,0,'YXZ')
@@ -96,7 +100,19 @@ export function catalog(data,atlas){
   }
   if(!faces.length&&!/:(air|cave_air|void_air|light|barrier|structure_void)$/.test(id)){
    special=true;icon=icons[id]||icon
-   if(icon){
+   const clay=(from,to,t)=>({from,to,faces:Object.fromEntries(Object.keys(dirs).map(k=>[k,{texture:t}]))})
+   if(/timber_|daub|way_sign|blackboard|goblet|flower_box|jar|awning_|hanging_sign|wall_banner|cabinet|materially|shingle|fancy_/.test(id)){
+    const texName=icon||Object.keys(tiles).find(k=>k.startsWith(id.split(':')[0]+':'))||'minecraft:block/oak_planks'
+    const stand=[clay([2,0,2],[14,12,14],texName.replace(/^[^:]+:/,''))]
+    list=[{model:'block/cube',fallback:stand}]
+    const tile=tiles[texName]||tiles['minecraft:block/oak_planks']
+    if(tile){
+     icon=tiles[texName]?texName:'minecraft:block/oak_planks'
+     const [tx,ty]=tile
+     for(const [d,q] of Object.entries(corners))faces.push({coords:q.map(i=>[(i&1)?.85:.15,(i&2)?.75:0,(i&4)?.85:.15]),normal:dirs[d],cull:null,tint:[1,1,1],uv:[[0,16],[16,16],[16,0],[0,0]].map(([a,b])=>[(tx+a)/atlas.width,1-(ty+b)/atlas.height])})
+    }
+   }
+   if(!faces.length&&icon){
     const [x,y]=tiles[icon]
     for(let sign of [-1,1])faces.push({coords:[[.1,0,.5-sign*.4],[.9,0,.5+sign*.4],[.9,1,.5+sign*.4],[.1,1,.5-sign*.4]],normal:[-.707*sign,0,.707],cull:null,tint:[1,1,1],uv:[[0,16],[16,16],[16,0],[0,0]].map(([a,b])=>[(x+a)/atlas.width,1-(y+b)/atlas.height])})
    }

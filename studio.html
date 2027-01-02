@@ -51,11 +51,13 @@
 <h1>灯塔沙盘</h1>
 <div id="chooseAssets" hidden>
 <h2>载入 1.21.1 方块材质</h2>
-<p>选择你自己的 Minecraft Java 版客户端。浏览器会在本机读取模型与材质，文件不会上传，也不会运行其中的程序。</p>
+<p>先选择你自己的 Minecraft Java 版 1.21.1 客户端。可同时或之后追加 1.21.1 NeoForge 模组 JAR。浏览器会在本机读取模型与材质，文件不会上传，也不会运行其中的程序。</p>
 <code>.minecraft / versions / 1.21.1 / 1.21.1.jar</code>
-<p>使用 NeoForge 时，选择对应的 1.21.1 游戏客户端或完整资源 JAR。加载器安装包无法提供全部材质。</p>
-<input type="file" accept=".jar,.zip" hidden id="localFile">
+<p>使用 NeoForge 时，选择对应的 1.21.1 游戏客户端或完整资源 JAR。加载器安装包无法提供全部材质。模组精装沙盘可选：Macaw's Doors / Windows、Dramatic Doors、群青、方块小镇、Brewery、Vinery、Supplementaries。</p>
+<input type="file" accept=".jar,.zip" hidden id="localFile" multiple>
 <button class="primary" id="loadJar">选择本地 JAR 文件</button>
+<button id="loadMods" hidden>追加模组 JAR</button>
+<p id="modList" hidden></p>
 <label><input id="keepLocal" type="checkbox"> 在这个浏览器记住材质和模型</label>
 </div>
 <div id="loadStatus" role="status">正在初始化 WebGL…</div>

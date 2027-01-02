@@ -29,10 +29,12 @@ python -B -X utf8 skills/beacon-studio/scripts/beacon.py serve
 
 ## 升级建筑样板
 
-工作台左上「建筑蓝图」新增「升级建筑」分类，收录第一批 15 份庄园领主式 1–5 级样板：弗兰肯半木构酒馆与驿站各五级，以及酒馆 Lv3 的银桥、江南、赤帆、琥珀、和风对照。入口一律朝南，可在同一地块上看体量如何向后院和楼上生长。生成命令：
+工作台左上「建筑蓝图」的「升级建筑」分类收录返工后的 15 份单体蓝图，以及两份总沙盘：`75 升级建筑总沙盘`（原版精修）和 `76 升级建筑总沙盘（1.21.1 模组精装版）`。入口一律朝南。三维预览仍先选本机 1.21.1 客户端 JAR，可同时或之后追加已核验的 NeoForge 模组 JAR；未加载模组时，76 号沙盘会用原版方块替代显示。生成命令：
 
 ```sh
-python -B -X utf8 skills/beacon-studio/scripts/upgrade_city.py skills/beacon-studio/assets/upgrades
+python -B -X utf8 skills/beacon-studio/scripts/upgrade_city.py skills/beacon-studio/assets/upgrades --repo .
+python -B -X utf8 skills/beacon-studio/scripts/beacon.py check skills/beacon-studio/assets/upgrades/75\ 升级建筑总沙盘.plan
+python -B -X utf8 skills/beacon-studio/scripts/beacon.py check skills/beacon-studio/assets/upgrades/76\ 升级建筑总沙盘（1.21.1\ 模组精装版）.plan --mods skills/beacon-studio/assets/mod_blocks_1211.json
 ```
 
 ## 按建筑类型浏览

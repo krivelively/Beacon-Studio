@@ -89,20 +89,45 @@ function update(){
  $('#dims').textContent=S.world.size?M.map((a,i)=>a-m[i]+1).join(' × ')+' 格':''
  $('#name').textContent=title+(history.length?' *':'')
 }
+const MOD_JARS=['macaws-doors.jar','macaws-windows.jar','dramatic-doors.jar','ultramarine.jar','yuushya-townscape.jar','lets-do-brewery-farmcharm-compat.jar','lets-do-vinery.jar','supplementaries.jar']
+let MOD_FALLBACK=null
+async function fallbackMap(){
+ if(MOD_FALLBACK)return MOD_FALLBACK
+ try{MOD_FALLBACK=await (await fetch('./mod_fallback.json')).json()}
+ catch{MOD_FALLBACK={}}
+ return MOD_FALLBACK
+}
+function vanillaFallback(id,map){
+ const bid=base(id), hit=map[bid]
+ if(!hit)return null
+ const src=props(id), row=S.blocks.rows.get(hit)
+ if(!row)return hit
+ const keep={}
+ for(const [k,v] of Object.entries(src))if(row[3][k]?.includes(v))keep[k]=v
+ if(hit.endsWith('_door')&&!keep.half)keep.half='lower'
+ return hit+(Object.keys(keep).length?'['+Object.entries(keep).map(([k,v])=>k+'='+v).join(',')+']':'')
+}
 function plan(text,label,file){
- let vox=[],n=0,bad=new Set(),ids=new Map()
+ let vox=[],n=0,bad=new Set(),ids=new Map(),replaced=0
+ const map=plan.fallback||{}
  for(let line of text.trim().split(/\r?\n/)){
   n++;if(!line.trim()||line.trim().startsWith('#'))continue
-  const args=line.trim().split(/\s+/),[x,y,z]=args.slice(0,3).map(Number),id=args[3]
+  const args=line.trim().split(/\s+/),[x,y,z]=args.slice(0,3).map(Number)
+  let id=args[3]
   if(args.length!==4||![x,y,z].every(Number.isInteger)||Math.abs(x)>350||Math.abs(z)>350||y< -134||y>249||n>950000)throw Error('第 '+n+' 行超出蓝图规格')
   if(ids.has(id)){vox.push([x,y,z,ids.get(id)]);continue}
-  const row=S.blocks.rows.get(base(id))
+  let row=S.blocks.rows.get(base(id))
+  if(!row){
+   const sub=vanillaFallback(id,map)
+   if(sub){id=sub;row=S.blocks.rows.get(base(id));replaced++}
+  }
   if(!row){bad.add(base(id));continue}
-  if(!/^(?:[\w.-]+:)?[\w./-]+(?:\[[\w=,.-]+\])?$/.test(id)||Object.entries(props(id)).some(([k,v])=>!row[3][k]?.includes(v)))throw Error('无效方块状态，第 '+n+' 行')
-  ids.set(id,id.includes(':')?id:'minecraft:'+id);vox.push([x,y,z,ids.get(id)])
+  if(!/^(?:[\w.-]+:)?[\w./-]+(?:\[[\w=,.A-Z-]+\])?$/.test(id)||Object.entries(props(id)).some(([k,v])=>!row[3][k]?.includes(v)))throw Error('无效方块状态，第 '+n+' 行')
+  ids.set(args[3],id.includes(':')?id:'minecraft:'+id);vox.push([x,y,z,ids.get(args[3])])
  }
- if(bad.size)throw Error('注册表中缺少 '+[...bad].slice(0,3).join('、'))
+ if(bad.size)throw Error('注册表中缺少 '+[...bad].slice(0,3).join('、')+'。未加载对应模组 JAR 时，模组精装版会改用原版替代显示。')
  if(!vox.length)throw Error('蓝图为空')
+ if(replaced)toast('有 '+replaced+' 个模组方块用原版替代显示。完整外观可选模组：'+MOD_JARS.join('、'),7000)
  S.world.clear();for(let v of vox)S.place(...v)
  const total=vox.length;vox.length=0
  clearTimeout(timer);$('#notify').hidden=true;source=file;title=label;history=[];future=[];tool('view');close();S.rebuild(Infinity);S.home('perspective',true,source===logge.file?'M3':source===redwing.file?'L3':source===cascade.file?'K3':source===hill.file?'J3':studies.some(st=>st.file===source)||total>65000);update()
@@ -162,7 +187,7 @@ async function showModel(item,view='front'){
 async function planText(f){return await readPlan(f)}
 async function load(f){
  const item=landmarks.find(x=>x.file===f)
- try{if(item)await showModel(item);else plan(await planText(f),label(f),f)}
+ try{if(item)await showModel(item);else{plan.fallback=await fallbackMap();plan(await planText(f),label(f),f)}}
  catch(e){toast(e.message,5000);if(!S.world.size)throw e}
 }
 function serialize(){return [...S.world.values()].map(b=>[b.x,b.y,b.z,b.id].join(' ')).join('\n')+'\n'}
@@ -177,11 +202,11 @@ async function projects(){
  const custom=[]
  const upgradeFiles=new Set(upgrades.map(item=>item.file))
  const upgradeItems=[]
+ for(const item of upgrades){
+  if(list.includes(item.file))upgradeItems.push({file:item.file,name:label(item.file),sample:false})
+ }
  for(const file of list){
-  if(upgradeFiles.has(file)){
-   upgradeItems.push({file,name:label(file),sample:false})
-   continue
-  }
+  if(upgradeFiles.has(file))continue
   const record=studies.find(item=>item.file===file)||landmarks.find(item=>item.file===file)
   const section=sections.find(c=>c.id===categoryOf(record)?.id)
   ;(section?.items||custom).push({file,name:label(file),sample:record?.k!=null})
