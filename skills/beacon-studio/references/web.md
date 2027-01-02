@@ -18,7 +18,7 @@ python -B -X utf8 skills/beacon-studio/scripts/beacon.py --repo . serve --port 1
 
 ## 操作与复核
 
-- 左上项目菜单按城镇、村落、部落、单体分类。选「导入本地 .plan」查看生成稿。新稿不会自动写入网站目录。
+- 左上项目菜单按城镇、村落、部落、单体、升级建筑分类。选「导入本地 .plan」查看生成稿。新稿不会自动写入网站目录。
 - 左键旋转，右键平移，滚轮缩放，R 看全景。V 查看，K 方块库，B 放置，Shift 点击替换，I 吸取，E 移除，F 两点填充。用剖切看楼梯口、柜台和梁底，结束后恢复全部楼层。
 - 从广场看屋脊，在门槛前读门洞，再绕至侧后检查烟道和卸货口。评审时固定相机与太阳角度，保存调整前后各一张 PNG。切换工程前导出 .plan，浏览器草稿不能替代交付文件。
 - 复核现有路线可看[云瀑城西坡](https://krivelively.github.io/Beacon-Studio/streets.html?city=K3&door=104)和[赤翼城沿墙长阶](https://krivelively.github.io/Beacon-Studio/tones.html?city=L3&spot=2)。网站路线对应已发布版本，修改后的蓝图需要重测。

@@ -20,6 +20,23 @@ export const landmarks=[
  {type:'S5',file:'05 宵樱汤宿',name:'宵樱汤宿',fantasy:true,note:'重檐望楼 · 樱下汤池',poses:{
   front:[0,16,1,34,18,76],eaves:[-3,10,7,10,-6,19,58],rear:[0,16,1,-42,24,-74]}}
 ]
+export const upgrades=[
+ {file:'60 酒馆弗兰肯 Lv1 路边酒棚',name:'路边酒棚',note:'茅顶木棚 · 长桌酒桶与柴堆'},
+ {file:'61 酒馆弗兰肯 Lv2 村口酒馆',name:'村口酒馆',note:'石脚抹灰 · 木桶招牌与酒桶棚'},
+ {file:'62 酒馆弗兰肯 Lv3 城镇酒馆',name:'城镇酒馆',note:'出挑半木构 · 吧台客房与酿酒棚'},
+ {file:'63 酒馆弗兰肯 Lv4 行会酒馆',name:'行会酒馆',note:'石砌底层 · 门廊雅间与围合酒座'},
+ {file:'64 酒馆弗兰肯 Lv5 城中大酒馆',name:'城中大酒馆',note:'院落主楼 · 钟塔酒座与后门通巷'},
+ {file:'65 驿站弗兰肯 Lv1 路边拴马点',name:'路边拴马点',note:'拴马桩 · 水槽草料与草顶小棚'},
+ {file:'66 驿站弗兰肯 Lv2 驿亭',name:'驿亭',note:'石脚木构 · 驿卒小屋与两间马棚'},
+ {file:'67 驿站弗兰肯 Lv3 两层驿站',name:'两层驿站',note:'下厩上客 · 柜台草料架与车棚水井'},
+ {file:'68 驿站弗兰肯 Lv4 商驿',name:'商驿',note:'通车拱道 · 账房货栈与六间马厩'},
+ {file:'69 驿站弗兰肯 Lv5 驿站大院',name:'驿站大院',note:'门楼望楼 · 前后两进院与临街拱廊'},
+ {file:'70 酒馆银桥 Lv3 北境石木',name:'北境石木酒馆',note:'凝灰岩墙脚 · 板岩瓦与侧向货门'},
+ {file:'71 酒馆江南 Lv3 粉墙黛瓦',name:'粉墙黛瓦酒馆',note:'马头墙天井 · 水缸晾架与深瓦檐'},
+ {file:'72 酒馆赤帆 Lv3 汉萨砖木',name:'汉萨砖木酒馆',note:'阶梯山墙 · 铜饰老虎窗与窄深地块'},
+ {file:'73 酒馆琥珀 Lv3 砂岩拱券',name:'砂岩拱券酒馆',note:'拱券门楣 · 平顶晒台与内院引光'},
+ {file:'74 酒馆和风 Lv3 入母屋',name:'入母屋酒馆',note:'折坡厚脊 · 缘侧格子窗与石灯笼'}
+]
 export function categoryOf(item){
  if(!item)return null
  if(item.type!=null || landmarks.some(m=>m.file===item.file))return categories[3]
