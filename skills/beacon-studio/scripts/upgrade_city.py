@@ -31,15 +31,15 @@ FRANK = dict(
     yard="grass_block", dirt="coarse_dirt", clay="mud_bricks", thatch="hay_block",
     accent="orange_terracotta", weather="mud_bricks",
 )
-SILVER = dict(FRANK, beam="stripped_spruce_wood", post="spruce_log", plaster="calcite",
-              plinth="tuff_bricks", roof="deepslate_tile", roof_stair="deepslate_tile",
-              ridge="polished_deepslate", trim="spruce", glass="light_gray_stained_glass",
-              chimney="tuff_bricks", path="andesite", accent="cyan_terracotta",
-              weather="cobbled_deepslate")
-JIANGNAN = dict(FRANK, plaster="calcite", plinth="stone_bricks", plinth2="andesite",
-                roof="deepslate_tile", roof_stair="deepslate_tile", ridge="polished_deepslate",
-                door="dark_oak", shutter="dark_oak_trapdoor", fence="dark_oak_fence",
-                stair="dark_oak", path="stone_bricks", yard="moss_block",
+SILVER = dict(FRANK, beam="stripped_spruce_wood", post="spruce_log", fill="calcite",
+              plaster="calcite", plinth="tuff_bricks", roof="deepslate_tile",
+              roof_stair="deepslate_tile", ridge="polished_deepslate", trim="spruce",
+              glass="light_gray_stained_glass", chimney="tuff_bricks", path="andesite",
+              accent="cyan_terracotta", weather="cobbled_deepslate")
+JIANGNAN = dict(FRANK, fill="white_terracotta", plaster="calcite", plinth="stone_bricks",
+                plinth2="andesite", roof="deepslate_tile", roof_stair="deepslate_tile",
+                ridge="polished_deepslate", door="dark_oak", shutter="dark_oak_trapdoor",
+                fence="dark_oak_fence", stair="dark_oak", path="stone_bricks", yard="moss_block",
                 accent="cyan_terracotta", weather="cobbled_deepslate")
 PORT = dict(FRANK, beam="stripped_oak_wood", fill="bricks", plaster="smooth_sandstone",
             plinth="tuff_bricks", plinth2="andesite", roof="deepslate_tile",
@@ -52,11 +52,11 @@ AMBER = dict(FRANK, fill="smooth_sandstone", plaster="sandstone", plinth="cut_sa
              door="dark_oak", glass="yellow_stained_glass", shutter="dark_oak_trapdoor",
              stair="smooth_sandstone", chimney="terracotta", path="smooth_sandstone",
              yard="sand", weather="sandstone", accent="orange_glazed_terracotta")
-SAKURA = dict(FRANK, plaster="calcite", plinth="stone_bricks", plinth2="andesite",
-              floor2="cherry_planks", roof="deepslate_tile", roof_stair="deepslate_tile",
-              ridge="polished_blackstone_bricks", door="cherry", shutter="cherry_trapdoor",
-              path="stone_bricks", yard="moss_block", accent="red_terracotta",
-              weather="cobbled_deepslate")
+SAKURA = dict(FRANK, fill="white_terracotta", plaster="calcite", plinth="stone_bricks",
+              plinth2="andesite", floor2="cherry_planks", roof="deepslate_tile",
+              roof_stair="deepslate_tile", ridge="polished_blackstone_bricks", door="cherry",
+              shutter="cherry_trapdoor", path="stone_bricks", yard="moss_block",
+              accent="red_terracotta", weather="cobbled_deepslate")
 STYLES = {"franconian": FRANK, "silver": SILVER, "jiangnan": JIANGNAN,
           "port": PORT, "amber": AMBER, "sakura": SAKURA}
 
@@ -355,7 +355,8 @@ def cart(x, z, pal):
 # --- roofs -----------------------------------------------------------------
 
 def profile_steep(half):
-    return [i * 2 for i in range(half + 1)]
+    # Index 0 is the ridge; the last index is the eave.
+    return list(reversed([i * 2 for i in range(half + 1)]))
 
 
 def profile_broken(half):
@@ -363,7 +364,7 @@ def profile_broken(half):
     steep = min(3, max(2, half // 3))
     for i in range(1, half + 1):
         ys.append(ys[-1] + (2 if i <= steep else 1))
-    return ys
+    return list(reversed(ys))
 
 
 def profile_juzhe(half):
@@ -377,7 +378,8 @@ def profile_juzhe(half):
         ys.append(ys[-1] + rise)
     if ys[-1] < 5:
         ys[-1] = 5
-    return ys
+    # Index 0 is the ridge; the last index is the eave.
+    return list(reversed(ys))
 
 
 def roof_tile(pal, i, half):
@@ -386,14 +388,61 @@ def roof_tile(pal, i, half):
     return name
 
 
+def roof_mass(pal):
+    tile = pal["roof"]
+    if tile == "hay_block":
+        return "hay_block"
+    return full(tile) if full(tile) in REG else pal["beam"]
+
+
+def close_gable(x0, x1, z, eave, pal, axis="z", cx=None, cz=None, prof=None, outward=1):
+    """Fill the gable triangle so the interior is not visible from outside."""
+    fill = pal["plaster"] if pal.get("plaster") in REG else pal["fill"]
+    beam = pal["beam"]
+    if axis == "z":
+        cx = (x0 + x1) // 2 if cx is None else cx
+        half = len(prof) - 1
+        for i, yoff in enumerate(prof):
+            y_top = eave + yoff
+            xs = (cx,) if i == 0 else (cx - i, cx + i)
+            for x in xs:
+                if not (x0 - 1 <= x <= x1 + 1):
+                    continue
+                for t in I(eave, max(eave, y_top - 1)):
+                    edge = i >= half - 1 or t == eave or x in (x0, x1, cx)
+                    p(x, t, z, beam if edge else fill)
+        # small gable window, then reseal around it
+        # timber frame on the closed gable
+        for x in I(x0, x1):
+            if (x - x0) % 3 == 0:
+                for t in I(eave, eave + max(2, prof[-1] - 2)):
+                    if occupy(x, t, z) and "glass" not in B.get((x, t, z), ""):
+                        p(x, t, z, beam)
+        if x1 - x0 >= 6 and prof[-1] >= 4:
+            p(cx, eave + 1, z, pal["glass"])
+            p(cx, eave + 2, z, pal["glass"])
+            p(cx, eave + 3, z, beam)
+        # bargeboards one block beyond the gable
+        zo = z + outward
+        for i, yoff in enumerate(prof):
+            y = eave + yoff
+            for s in ((0,) if i == 0 else S):
+                x = cx + s * i
+                put_stair(x, y, zo, pal["trim"] if stair_ok(pal["trim"]) else pal["roof_stair"],
+                          0 if outward > 0 else 2)
+    else:
+        cz = (z0 + z1) // 2 if cz is None else cz
+
+
 def gable_roof(x0, x1, z0, z1, eave, pal, overhang=2, kind="broken", gable_over=1):
-    """Ridge along Z, gables face north/south (street). Eave overhang on X."""
+    """Ridge along Z. Closed timber gables, solid pitch, ridge cap, overhanging eaves."""
     xa, xb = x0 - overhang, x1 + overhang
     za, zb = z0 - gable_over, z1 + gable_over
     cx = (x0 + x1) // 2
     half = max(cx - xa, xb - cx)
     prof = {"steep": profile_steep, "broken": profile_broken, "juzhe": profile_juzhe}[kind](half)
     st, ridge, trim = pal["roof_stair"], pal["ridge"], pal["trim"]
+    mass = roof_mass(pal)
     thatch = pal["roof"] == "hay_block"
     for z in I(za, zb):
         for i, yoff in enumerate(prof):
@@ -406,58 +455,46 @@ def gable_roof(x0, x1, z0, z1, eave, pal, overhang=2, kind="broken", gable_over=
                 if i == 0:
                     p(x, y, z, full(ridge) if full(ridge) in REG else pal["beam"])
                     put_slab(x, y + 1, z, ridge if slab_ok(ridge) else st)
+                    p(x, y + 2, z, pal["beam"])
                 elif thatch:
                     p(x, y, z, "hay_block[axis=z]")
-                    if yoff > prof[i - 1] + 1:
+                    if y - 1 >= eave:
                         p(x, y - 1, z, "hay_block[axis=z]")
                 else:
                     face = 3 if s > 0 else 1
-                    put_stair(x, y, z, st if tile == pal["roof"] else (tile if stair_ok(tile) else st), face)
-                    if y - 1 > eave - 1:
-                        p(x, y - 1, z, full(tile) if full(tile) in REG else pal["beam"])
-                    # inverted stair soffit
-                    if y - 1 >= eave:
-                        put_stair(x, y - 1, z, trim if stair_ok(trim) else "spruce", 1 if s > 0 else 3, True)
+                    stair_name = st if tile == pal["roof"] else (tile if stair_ok(tile) else st)
+                    put_stair(x, y, z, stair_name, face)
+                    # solid mass under the slope so the roof reads as a pitch, not a hollow stair
+                    for t in I(eave, y - 1):
+                        if not occupy(x, t, z) or "glass" in B.get((x, t, z), ""):
+                            p(x, t, z, mass if tile == pal["roof"] else full(tile))
                 if i == half:
+                    # eave lip and bracket
                     put_stair(x + s, eave - 1, z, trim if stair_ok(trim) else "oak", 3 if s > 0 else 1, True)
-                    p(x, eave - 1, z, f"{pal['shutter']}[facing={'east' if s > 0 else 'west'},half=top,open=false]")
-                    if (x0 <= x <= x1) and ((x - x0) % 2 == 0):
+                    p(x, eave - 1, z, pal["beam"])
+                    if (z - za) % 2 == 0:
                         p(x, eave - 2, z, pal["fence"])
-        if z in (z0, z1):
-            for i in I(1, max(1, half - overhang)):
-                y = eave + prof[i]
-                for s in S:
-                    x = cx + s * i
-                    if x0 <= x <= x1:
-                        for t in I(eave, y - 1):
-                            k = pal["beam"] if abs(x - cx) == (x1 - x0) // 2 or t == eave else pal["fill"]
-                            if t >= eave:
-                                p(x, t, z, k)
-            if x1 - x0 >= 6:
-                p(cx, eave + 1, z, pal["glass"])
-                p(cx, eave + 2, z, pal["glass"])
-            # bargeboards
-            for i, yoff in enumerate(prof):
-                y = eave + yoff
-                for s in ((0,) if i == 0 else S):
-                    x = cx + s * i
-                    put_stair(x, y, z + (1 if z == z1 else -1), trim if stair_ok(trim) else st,
-                              0 if z == z1 else 2)
-    # ridge ends
-    p(cx, eave + prof[0] + 1, za, pal["beam"])
-    p(cx, eave + prof[0] + 1, zb, pal["beam"])
+    # close both gable walls on the wall plane, not only the roof tip
+    close_gable(x0, x1, z1, eave, pal, "z", cx, None, prof, 1)
+    close_gable(x0, x1, z0, eave, pal, "z", cx, None, prof, -1)
+    # ridge terminals
+    p(cx, eave + prof[0] + 2, za, pal["beam"])
+    p(cx, eave + prof[0] + 2, zb, pal["beam"])
+    put_stair(cx, eave + prof[0] + 2, zb + 1, trim if stair_ok(trim) else st, 0)
+    put_stair(cx, eave + prof[0] + 2, za - 1, trim if stair_ok(trim) else st, 2)
     GEOM["roof"] = dict(kind=kind, eave=eave, rise=prof[-1], half=half, profile=prof, axis="z")
     return eave + prof[-1]
 
 
 def eaves_roof(x0, x1, z0, z1, eave, pal, overhang=2, kind="broken"):
-    """Ridge along X, eaves face the street."""
+    """Ridge along X, eaves face the street. Side gables are closed."""
     za, zb = z0 - overhang, z1 + overhang
     xa, xb = x0 - 1, x1 + 1
     cz = (z0 + z1) // 2
     half = max(cz - za, zb - cz)
     prof = {"steep": profile_steep, "broken": profile_broken, "juzhe": profile_juzhe}[kind](half)
     st, ridge, trim = pal["roof_stair"], pal["ridge"], pal["trim"]
+    mass = roof_mass(pal)
     for x in I(xa, xb):
         for i, yoff in enumerate(prof):
             y = eave + yoff
@@ -469,27 +506,72 @@ def eaves_roof(x0, x1, z0, z1, eave, pal, overhang=2, kind="broken"):
                 if i == 0:
                     p(x, y, z, full(ridge) if full(ridge) in REG else pal["beam"])
                     put_slab(x, y + 1, z, ridge if slab_ok(ridge) else st)
+                    if kind != "juzhe":
+                        p(x, y + 2, z, pal["beam"])
                 else:
                     face = 0 if s > 0 else 2
-                    put_stair(x, y, z, st if tile == pal["roof"] else (tile if stair_ok(tile) else st), face)
-                    if y - 1 > eave - 1:
-                        p(x, y - 1, z, full(tile) if full(tile) in REG else pal["beam"])
-                    if y - 1 >= eave:
-                        put_stair(x, y - 1, z, trim if stair_ok(trim) else "spruce", 2 if s > 0 else 0, True)
+                    stair_name = st if tile == pal["roof"] else (tile if stair_ok(tile) else st)
+                    if kind == "juzhe" and i <= 2:
+                        put_slab(x, y, z, pal["roof"] if slab_ok(pal["roof"]) else st, i == 1)
+                        if y - 1 >= eave:
+                            p(x, y - 1, z, mass)
+                    else:
+                        put_stair(x, y, z, stair_name, face)
+                        for t in I(eave, y - 1):
+                            p(x, t, z, mass)
                 if i == half:
                     put_stair(x, eave - 1, z + s, trim if stair_ok(trim) else "oak", 0 if s > 0 else 2, True)
-                    p(x, eave - 1, z, f"{pal['shutter']}[facing={'south' if s > 0 else 'north'},half=top,open=false]")
-                    if (z0 <= z <= z1) and ((x - x0) % 2 == 0):
+                    p(x, eave - 1, z, pal["beam"])
+                    if (x - xa) % 2 == 0:
                         p(x, eave - 2, z, pal["fence"])
-        if x in (x0, x1):
-            for i in I(1, max(1, half - overhang)):
-                y = eave + prof[i]
-                for s in S:
-                    z = cz + s * i
-                    if z0 <= z <= z1:
-                        for t in I(eave, y - 1):
-                            p(x, t, z, pal["beam"] if t == eave else pal["fill"])
+    # close side gables
+    fill = pal["plaster"] if pal.get("plaster") in REG else pal["fill"]
+    for x, outward in ((x0, -1), (x1, 1)):
+        for i, yoff in enumerate(prof):
+            y_top = eave + yoff
+            zs = (cz,) if i == 0 else (cz - i, cz + i)
+            for z in zs:
+                if z0 <= z <= z1:
+                    for t in I(eave, max(eave, y_top - 1)):
+                        p(x, t, z, pal["beam"] if t == eave or i >= half - 1 else fill)
+        if x1 - x0 >= 6:
+            p(x, eave + 1, cz, pal["glass"])
+            p(x, eave + 2, cz, pal["glass"])
     GEOM["roof"] = dict(kind=kind, eave=eave, rise=prof[-1], half=half, profile=prof, axis="x")
+    return eave + prof[-1]
+
+
+def hip_roof(x0, x1, z0, z1, eave, pal, overhang=2, kind="broken"):
+    """Hipped roof: slopes rise on all four sides to a short ridge."""
+    xa, xb = x0 - overhang, x1 + overhang
+    za, zb = z0 - overhang, z1 + overhang
+    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+    half = max(cx - xa, xb - cx, cz - za, zb - cz)
+    prof = {"steep": profile_steep, "broken": profile_broken, "juzhe": profile_juzhe}[kind](half)
+    st = pal["roof_stair"]
+    mass = roof_mass(pal)
+    for x in I(xa, xb):
+        for z in I(za, zb):
+            edge = min(x - xa, xb - x, z - za, zb - z)
+            i = min(edge, half)
+            y = eave + prof[len(prof) - 1 - i]
+            if edge == 0:
+                face = 0 if z == zb else 2 if z == za else (3 if x == xb else 1)
+                put_stair(x, y, z, st, face)
+            else:
+                p(x, y, z, mass)
+            for t in I(eave, y - 1):
+                p(x, t, z, mass)
+            if edge == 0 and (x + z) % 2 == 0:
+                p(x, eave - 1, z, pal["fence"])
+    # short ridge
+    if (x1 - x0) >= (z1 - z0):
+        for x in I(cx - 1, cx + 1):
+            p(x, eave + prof[-1] + 1, cz, pal["beam"])
+    else:
+        for z in I(cz - 1, cz + 1):
+            p(cx, eave + prof[-1] + 1, z, pal["beam"])
+    GEOM["roof"] = dict(kind="hip-" + kind, eave=eave, rise=prof[-1], half=half, profile=prof, axis="hip")
     return eave + prof[-1]
 
 
@@ -498,109 +580,143 @@ def skirt_roof(x0, x1, z0, z1, y, pal):
         put_stair(x, y, z1 + 2, pal["roof_stair"], 0)
         put_stair(x, y, z0 - 2, pal["roof_stair"], 2)
         put_slab(x, y - 1, z1 + 2, pal["trim"] if slab_ok(pal["trim"]) else "spruce", True)
+        p(x, y - 1, z1 + 1, pal["beam"])
     for z in I(z0 - 1, z1 + 1):
         put_stair(x0 - 2, y, z, pal["roof_stair"], 1)
         put_stair(x1 + 2, y, z, pal["roof_stair"], 3)
 
 
 def dormer(x, z, eave, pal, facing="south"):
+    """3-wide gabled dormer that breaks the main slope."""
     dz = 1 if facing == "south" else -1
+    fill = pal["plaster"] if pal.get("plaster") in REG else pal["fill"]
     for i in S:
-        post(x + i, eave, z, eave + 2, pal["beam"])
-        p(x + i, eave + 3, z, pal["beam"])
-        put_stair(x + i, eave + 3, z + dz, pal["roof_stair"], 0 if facing == "south" else 2)
-    p(x, eave + 1, z, pal["glass"])
-    p(x, eave + 2, z, pal["glass"])
-    p(x, eave + 3, z, pal["beam"])
-    put_stair(x, eave + 4, z, pal["roof_stair"], 0 if facing == "south" else 2)
+        for y in I(eave, eave + 3):
+            p(x + i, y, z, pal["beam"])
+            p(x + i, y, z + dz, pal["beam"] if y == eave + 3 else fill)
+        put_stair(x + i, eave + 4, z, pal["roof_stair"], 3 if i > 0 else 1)
+        put_stair(x + i, eave + 4, z + dz, pal["roof_stair"], 0 if facing == "south" else 2)
+    p(x, eave + 1, z + dz, pal["glass"])
+    p(x, eave + 2, z + dz, pal["glass"])
+    p(x, eave + 3, z + dz, pal["beam"])
+    p(x, eave + 5, z, pal["beam"])
+    put_slab(x, eave + 5, z + dz, pal["roof"] if slab_ok(pal["roof"]) else pal["roof_stair"])
     put_slab(x, eave, z + dz, pal["trim"] if slab_ok(pal["trim"]) else "spruce", True)
 
 
 def flying_eaves(x0, x1, z0, z1, eave, pal):
-    """Raise and extend the four eave corners."""
+    """Upturn the four eave corners."""
     corners = ((x0, z0, -1, -1), (x1, z0, 1, -1), (x0, z1, -1, 1), (x1, z1, 1, 1))
     for x, z, sx, sz in corners:
-        put_slab(x + sx, eave, z, pal["roof_stair"] if slab_ok(pal["roof_stair"]) else "deepslate_tile", True)
+        put_slab(x + sx, eave, z + sz, pal["roof_stair"] if slab_ok(pal["roof_stair"]) else "deepslate_tile")
         put_stair(x + sx, eave + 1, z + sz, pal["roof_stair"], 0 if sz > 0 else 2)
-        put_stair(x + 2 * sx, eave + 1, z + sz, pal["roof_stair"], 3 if sx > 0 else 1)
-        p(x + 2 * sx, eave + 2, z + 2 * sz, pal["ridge"] if pal["ridge"] in REG else "polished_deepslate")
+        put_stair(x + 2 * sx, eave + 1, z + 2 * sz, pal["roof_stair"], 3 if sx > 0 else 1)
+        p(x + 2 * sx, eave + 2, z + 2 * sz, "deepslate_tile_stairs[facing=south,half=bottom]" if sz > 0 else "deepslate_tile_stairs[facing=north,half=bottom]")
         put_stair(x + 2 * sx, eave + 2, z + 2 * sz, pal["roof_stair"], 0 if sz > 0 else 2)
 
 
 def horse_wall(x, z0, z1, y0, pal, outward):
+    """Thin white stepped horse-head wall sitting on the side wall, capped with dark tile."""
     mid = (z0 + z1) // 2
+    span = max(1, (z1 - z0) // 2)
     for z in I(z0, z1):
         dist = abs(z - mid)
-        step = 3 if dist <= 1 else 2 if dist <= 3 else 1
-        h = y0 + step
-        for y in I(y0, h):
-            p(x, y, z, "white_terracotta" if y < h else pal["beam"])
-        put_slab(x, h + 1, z, pal["roof_stair"] if slab_ok(pal["roof_stair"]) else "deepslate_tile")
-        put_stair(x + outward, h, z, pal["roof_stair"], 1 if outward < 0 else 3)
+        # three steps: high in the middle, stepping down toward the eaves
+        if dist <= max(1, span // 3):
+            step = 3
+        elif dist <= max(2, (2 * span) // 3):
+            step = 2
+        else:
+            step = 1
+        # Local roof height: eaves are lower, ridge is higher. Wall must clear the roof.
+        roof_y = y0 + (2 if dist > span // 2 else 0)
+        h = max(y0 + step, roof_y + step)
+        for y in I(y0 - 3, h):
+            p(x, y, z, "white_terracotta")
+        # dark tile cap
+        put_slab(x, h + 1, z, "deepslate_tile")
+        p(x, h, z, "polished_deepslate")
+        # small upturned end
+        if z in (z0, z1):
+            put_stair(x, h + 1, z, "deepslate_tile", 2 if z == z0 else 0)
 
 
 def irimoya_roof(x0, x1, z0, z1, eave, pal, overhang=3):
+    """Hip-and-gable: flared lower hip, then a closed upper gable roof."""
     xa, xb = x0 - overhang, x1 + overhang
     za, zb = z0 - overhang, z1 + overhang
     cx = (x0 + x1) // 2
-    st, ridge = pal["roof_stair"], pal["ridge"]
-    deck = full(pal["roof"]) if full(pal["roof"]) in REG else pal["beam"]
-    # Lower hip, three courses, shallow then standard.
+    st = pal["roof_stair"]
+    mass = roof_mass(pal)
+    # Lower hip rises four courses and stays connected to the walls.
+    hip_prof = [0, 1, 2, 4, 6]
     for x in I(xa, xb):
         for z in I(za, zb):
             edge = min(x - xa, xb - x, z - za, zb - z)
-            p(x, eave - 1, z, pal["beam"])
-            if edge == 0:
-                face = 0 if z == zb else 2 if z == za else (3 if x == xb else 1)
-                put_stair(x, eave, z, st, face)
-                put_stair(x, eave - 1, z, pal["trim"] if stair_ok(pal["trim"]) else "spruce",
-                          (face + 2) % 4, True)
-            elif edge == 1:
-                put_slab(x, eave + 1, z, pal["roof"] if slab_ok(pal["roof"]) else "deepslate_tile")
-            elif edge == 2:
-                p(x, eave + 1, z, deck)
-                put_slab(x, eave + 2, z, pal["roof"] if slab_ok(pal["roof"]) else "deepslate_tile")
+            i = min(edge, 4)
+            y = eave + hip_prof[i]
+            if edge <= 4:
+                if edge == 0:
+                    face = 0 if z == zb else 2 if z == za else (3 if x == xb else 1)
+                    put_stair(x, y, z, st, face)
+                elif edge < 4:
+                    put_stair(x, y, z, st, 0 if z > (za + zb) // 2 else 2 if z < (za + zb) // 2 else (3 if x > cx else 1))
+                else:
+                    p(x, y, z, mass)
             else:
-                p(x, eave + 2, z, deck)
-    # Exposed rafters under the eave.
-    for x in I(xa, xb):
-        if (x - xa) % 2 == 0:
-            p(x, eave - 2, zb, pal["fence"])
-            p(x, eave - 2, za, pal["fence"])
-    # Upper gable and double pitch.
-    half = max(2, (x1 - x0) // 2 - 1)
-    z_lo, z_hi = z0 + 1, z1 - 1
+                p(x, eave + 6, z, mass)
+            top = y if edge <= 4 else eave + 6
+            for t in I(eave, top - 1):
+                if t >= eave:
+                    p(x, t, z, mass)
+            if edge == 0 and (x + z) % 2 == 0:
+                p(x, eave - 1, z, pal["fence"])
+                p(x, eave - 2, z, pal["fence"])
+    # Upper gable sits on the hip deck, inset from the eaves.
+    ux0, ux1 = x0 + 1, x1 - 1
+    uz0, uz1 = z0 + 2, z1 - 1
+    half = max(3, (ux1 - ux0) // 2)
     prof = profile_broken(half)
-    for z in I(z_lo, z_hi):
+    base = eave + 7
+    fill = pal["plaster"] if pal.get("plaster") in REG else "white_terracotta"
+    for z in I(uz0, uz1):
         for i, yoff in enumerate(prof):
-            y = eave + 3 + yoff
+            y = base + yoff
             for s in ((0,) if i == 0 else S):
                 x = cx + s * i
-                if not (x0 <= x <= x1):
+                if not (ux0 - 1 <= x <= ux1 + 1):
                     continue
                 if i == 0:
-                    p(x, y, z, full(ridge) if full(ridge) in REG else pal["beam"])
+                    p(x, y, z, full(pal["ridge"]) if full(pal["ridge"]) in REG else pal["beam"])
                     put_slab(x, y + 1, z, "deepslate_tile")
                     if z % 3 == 0:
-                        p(x, y + 2, z, pal["beam"] + "[axis=x]" if pal["beam"].endswith("wood") else pal["beam"])
+                        p(x, y + 2, z, pal["post"] + "[axis=x]" if pal["post"].endswith("log") else pal["beam"])
                 else:
                     put_stair(x, y, z, st, 3 if s > 0 else 1)
-                    if y - 1 > eave + 2:
-                        p(x, y - 1, z, deck)
-        if z in (z_lo, z_hi):
-            for i, yoff in enumerate(prof):
-                y = eave + 3 + yoff
-                for s in ((0,) if i == 0 else S):
-                    x = cx + s * i
-                    for t in I(eave + 3, y - 1):
-                        p(x, t, z, pal["beam"] if i in (0, half) or t == eave + 3 else pal["fill"])
-                    put_stair(x, y, z + (1 if z == z_hi else -1), pal["trim"] if stair_ok(pal["trim"]) else st,
-                              0 if z == z_hi else 2)
-            p(cx, eave + 4, z, pal["glass"])
-            p(cx, eave + 5, z, pal["glass"])
-    GEOM["roof"] = dict(kind="irimoya", eave=eave, rise=3 + prof[-1], half=half,
-                        profile=[0, 1, 2] + [3 + v for v in prof], axis="z")
-    return eave + 3 + prof[-1] + 1
+                    for t in I(base, y - 1):
+                        p(x, t, z, mass)
+    # closed triangular gables, including the ridge column
+    for z, outward in ((uz1, 1), (uz0, -1)):
+        ridge_y = base + prof[0]
+        for x in I(cx - half, cx + half):
+            # roof height at this x is the slope; fill everything under it
+            i = abs(x - cx)
+            y_top = base + prof[min(i, len(prof) - 1)]
+            for t in I(base, y_top):
+                edge = x in (cx - half, cx + half) or t == base or i >= half - 1
+                p(x, t, z, pal["beam"] if edge else fill)
+        p(cx, base + 1, z, pal["glass"])
+        p(cx, base + 2, z, pal["glass"])
+        for t in I(base + 3, ridge_y):
+            p(cx, t, z, fill)
+        for i, yoff in enumerate(prof):
+            y = base + yoff
+            for s in ((0,) if i == 0 else S):
+                put_stair(cx + s * i, y, z + outward, pal["trim"] if stair_ok(pal["trim"]) else st,
+                          0 if outward > 0 else 2)
+    GEOM["roof"] = dict(kind="irimoya", eave=eave, rise=7 + prof[-1], half=half,
+                        profile=hip_prof + [7 + v for v in prof], axis="z")
+    return base + prof[-1] + 1
 
 
 # --- facades ---------------------------------------------------------------
@@ -853,7 +969,8 @@ def tavern_lv3(pal, style="franconian"):
     eave = 13
     gable_roof(x0 - 1, x1 + 1, z0, z1 + 1, eave, pal, 2, "broken")
     skirt_roof(x0, x1, z0, z1, 6, pal)
-    dormer(-3, z1 + 1, eave, pal)
+    dormer(-3, 0, eave + 1, pal)
+    dormer(3, 0, eave + 1, pal)
     chimney(x1 - 1, z0 + 1, 1, 22, pal)
     place_entry(0, 1, pal, tall=True)
     window_deep(-4, 2, 0, pal)
@@ -880,10 +997,10 @@ def tavern_lv4(pal):
     framed_shell(x1 + 1, x1 + 5, z0 + 2, z1 - 1, 1, pal, jetty=0)
     GEOM["walls"] = main_walls
     gable_roof(x0 - 1, x1 + 1, z0, z1 + 1, 13, pal, 2, "broken")
-    eaves_roof(x1 + 1, x1 + 5, z0 + 2, z1 - 1, 7, pal, 2, "steep")
+    hip_roof(x1 + 1, x1 + 5, z0 + 2, z1 - 1, 7, pal, 2, "steep")
     skirt_roof(x0, x1, z0, z1, 6, pal)
-    dormer(-3, 1, 13, pal)
-    dormer(3, 1, 13, pal)
+    dormer(-3, 0, 14, pal)
+    dormer(3, 0, 14, pal)
     chimney(x1 - 1, z0 + 1, 1, 24, pal)
     chimney(x0, z0 + 1, 1, 22, pal)
     place_entry(0, 1, pal, tall=True)
@@ -910,10 +1027,10 @@ def tavern_lv5(pal):
     framed_shell(x1 + 1, x1 + 6, z0 + 3, z1 - 1, 2, pal, jetty=1)
     GEOM["walls"] = main_walls
     gable_roof(x0 - 1, x1 + 1, z0, z1 + 1, 19, pal, 2, "broken")
-    gable_roof(x1, x1 + 7, z0 + 3, z1, 13, pal, 2, "broken")
+    hip_roof(x1, x1 + 7, z0 + 3, z1, 13, pal, 2, "broken")
     skirt_roof(x0, x1, z0, z1, 6, pal)
     for x in (-4, 0, 4):
-        dormer(x, 1, 19, pal)
+        dormer(x, 0, 20, pal)
     chimney(x1 - 1, z0 + 1, 1, 30, pal)
     chimney(x0, z0 + 1, 1, 28, pal)
     # Clock tower
@@ -943,39 +1060,45 @@ def tavern_lv5(pal):
 def tavern_jiangnan(pal):
     x0, x1, z0, z1 = -6, 6, -12, 0
     fill_ground(-10, 10, -20, 6, pal)
-    # Recessed street corridor: wall at z=-2, columns at z=0.
+    # White plaster body, recessed street veranda, dark timber columns.
     framed_shell(x0, x1, z0, -2, 2, pal, jetty=1, style="jiangnan")
     for x in I(x0, x1):
-        p(x, 0, -1, pal["floor"])
-        p(x, 0, 0, pal["floor"])
+        for y in I(1, 12):
+            if B.get((x, y, -2)) not in (None,) and "glass" not in B.get((x, y, -2), ""):
+                if x not in (x0, x1) and (x - x0) % 3 != 0 and y not in (6, 12):
+                    p(x, y, -2, "white_terracotta" if y > 2 else pal["plinth"])
+        p(x, 0, -1, "spruce_planks")
+        p(x, 0, 0, "spruce_planks")
         if x in (x0, x1) or (x - x0) % 3 == 0:
-            p(x, 1, 0, pal["plinth"])
-            post(x, 2, 0, 6, pal["post"])
-            put_stair(x, 6, 0, pal["trim"] if stair_ok(pal["trim"]) else "dark_oak", 2, True)
-            p(x, 6, -1, pal["beam"])
-            p(x, 5, 0, pal["fence"])  # hanging fall
-    eaves_roof(x0, x1, z0, 0, 13, pal, 2, "juzhe")
-    flying_eaves(x0 - 2, x1 + 2, z0 - 2, 2, 13, pal)
-    horse_wall(x0 - 1, z0 - 1, 1, 13, pal, -1)
-    horse_wall(x1 + 1, z0 - 1, 1, 13, pal, 1)
-    # Ridge ends lifted
-    cz = (z0 + 0) // 2
-    p(0, 13 + GEOM["roof"]["rise"] + 1, z0 - 2, pal["ridge"] if pal["ridge"] in REG else pal["beam"])
-    p(0, 13 + GEOM["roof"]["rise"] + 1, 2, pal["ridge"] if pal["ridge"] in REG else pal["beam"])
+            p(x, 1, 0, "stone_bricks")
+            post(x, 2, 0, 6, "dark_oak_log")
+            p(x, 6, 0, "stripped_dark_oak_wood")
+            p(x, 6, -1, "stripped_dark_oak_wood")
+            p(x, 5, 0, "dark_oak_fence")
+            hang(x, 5, 0, 1)
+    eaves_roof(x0, x1, z0, 0, 13, pal, 3, "juzhe")
+    flying_eaves(x0 - 3, x1 + 3, z0 - 3, 3, 13, pal)
+    # Horse-head walls are placed after the roof so they rise above the tiles.
+    horse_wall(x0 - 1, z0, 0, 16, pal, -1)
+    horse_wall(x1 + 1, z0, 0, 16, pal, 1)
+    for z in I(z0, -1):
+        p(x0 - 1, 12, z, "white_terracotta")
+        p(x1 + 1, 12, z, "white_terracotta")
     place_entry(0, -2, pal, tall=True)
-    window_deep(-3, 2, -2, pal)
-    window_deep(3, 2, -2, pal)
-    window_deep(-3, 8, -2, pal)
-    window_deep(3, 8, -2, pal)
+    for x in (-4, -2, 2, 4):
+        window_deep(x, 2, -2, pal)
+        window_deep(x, 8, -1, pal)
+        # lattice suggestion
+        p(x, 3, -1, "dark_oak_trapdoor[facing=south,half=bottom,open=true]")
     hanging_sign(3, 6, 1, pal)
+    p(4, 5, 1, "dark_oak_fence")
     lantern_post(-7, 3, pal)
     lantern_post(7, 3, pal)
     barrel(-4, 1, 2)
-    bench(4, 1, 2, pal)
+    bench(4, 1, 3, pal)
     tavern_interior(pal, x0, x1, z0, -2, 3)
     stairs_run(x1 - 1, 1, -4, pal, "north", 6)
     tavern_upstairs(pal, x0, x1, z0, -2, 2)
-    # skywell
     for x in I(-1, 1):
         for z in I(-9, -7):
             p(x, 0, z, pal["path"])
@@ -991,24 +1114,36 @@ def tavern_sakura(pal):
     x0, x1, z0, z1 = -6, 6, -11, 0
     fill_ground(-10, 10, -20, 6, pal)
     framed_shell(x0, x1, z0, z1, 2, pal, jetty=1, style="sakura")
-    irimoya_roof(x0 - 1, x1 + 1, z0, z1 + 1, 13, pal, 3)
-    # Engawa
+    # white plaster infill so the house reads as Japanese, not a dark timber box
+    walls = GEOM.get("walls") or {}
+    zb = (walls.get("z1", z1) + walls.get("jetty", 1))
     for x in I(x0 - 1, x1 + 1):
-        p(x, 1, z1 + 1, pal["floor"])
-        put_slab(x, 1, z1 + 2, pal["trim"] if slab_ok(pal["trim"]) else "spruce")
+        for y in I(7, 12):
+            k = B.get((x, y, zb), "")
+            if k and "glass" not in k and "door" not in k and x not in (x0 - 1, x1 + 1):
+                if (x - x0) % 3 != 0:
+                    p(x, y, zb, "white_terracotta")
+    irimoya_roof(x0, x1, z0, z1, 13, pal, 3)
+    # Raised engawa
+    for x in I(x0 - 1, x1 + 1):
+        p(x, 0, z1 + 1, "stone_bricks")
+        p(x, 1, z1 + 1, "spruce_planks")
+        p(x, 1, z1 + 2, "spruce_planks")
+        put_slab(x, 1, z1 + 3, "spruce")
     for x in (x0 - 1, x1 + 1):
-        p(x, 1, z1 + 2, pal["plinth"])
-        p(x, 2, z1 + 2, "lantern")
-    place_entry(0, 0, pal, tall=True)
-    window_deep(-3, 2, 0, pal)
-    window_deep(3, 2, 0, pal)
-    window_deep(-3, 8, 0, pal)
-    window_deep(3, 8, 0, pal)
-    hanging_sign(3, 5, 2, pal)
-    barrel(-4, 1, 3)
-    bench(4, 1, 3, pal)
-    oak_tree(-8, 3, 6, "cherry")
-    oak_tree(8, 3, 6, "cherry")
+        p(x, 1, z1 + 3, "stone_bricks")
+        p(x, 2, z1 + 3, "stone_brick_wall")
+        p(x, 3, z1 + 3, "lantern")
+    place_entry(0, 1, pal, tall=True)
+    window_deep(-3, 2, 1, pal)
+    window_deep(3, 2, 1, pal)
+    window_deep(-3, 8, 1, pal)
+    window_deep(3, 8, 1, pal)
+    hanging_sign(3, 5, 3, pal)
+    barrel(-4, 1, 4)
+    bench(4, 1, 4, pal)
+    oak_tree(-8, 4, 6, "cherry")
+    oak_tree(8, 4, 6, "cherry")
     tavern_interior(pal, x0, x1, z0, z1, 3)
     stairs_run(x1 - 1, 1, -2, pal, "north", 6)
     tavern_upstairs(pal, x0, x1, z0, z1, 2)
@@ -1225,6 +1360,36 @@ def inn_lv5(pal):
                 ridge=GEOM["roof"]["eave"] + GEOM["roof"]["rise"])
 
 
+def facade_dress(pal, item):
+    """Push street projections out: porch roof, sign bracket, flower boxes, awning."""
+    walls = GEOM.get("walls") or {}
+    z_front = walls.get("z1", 0) + (walls.get("jetty", 0) or 0)
+    if item.get("style") == "jiangnan":
+        z_front = 0
+    # porch canopy
+    for x in I(-2, 2):
+        put_stair(x, 4, z_front + 2, pal["roof_stair"] if pal["roof"] != "hay_block" else "oak", 0)
+        p(x, 4, z_front + 1, pal["beam"])
+    for s in S:
+        post(s * 2, 1, z_front + 2, 3, pal["post"])
+    # hanging sign on a bracket
+    p(3, 5, z_front + 1, pal["fence"])
+    p(3, 5, z_front + 2, pal["fence"])
+    p(3, 4, z_front + 2, "spruce_hanging_sign[rotation=0,attached=true]")
+    # flower boxes and shutters already placed by windows; add a second projecting sill row
+    for x in (-4, 4):
+        if abs(x) <= (walls.get("x1", 6) or 6):
+            flower_box(x, 2, z_front + 2, pal)
+            p(x, 3, z_front + 2, f"{pal['shutter']}[facing=south,open=true,half=bottom]")
+    # bay window on Lv3+ street face
+    if item.get("level", 1) >= 3 and item.get("style") not in ("jiangnan", "sakura"):
+        for x in (-5, 5):
+            p(x, 8, z_front + 1, pal["glass"])
+            p(x, 9, z_front + 1, pal["glass"])
+            put_slab(x, 7, z_front + 1, pal["trim"] if slab_ok(pal["trim"]) else "spruce", True)
+            put_stair(x, 10, z_front + 1, pal["roof_stair"] if stair_ok(pal["roof_stair"]) else pal["trim"], 0)
+
+
 def build_item(item):
     B.clear()
     meta.clear()
@@ -1236,6 +1401,8 @@ def build_item(item):
             item["level"], lambda pal: tavern_lv3(pal, item["style"]))(pal)
     else:
         {1: inn_lv1, 2: inn_lv2, 3: inn_lv3, 4: inn_lv4, 5: inn_lv5}[item["level"]](pal)
+    if item["id"] != 65:
+        facade_dress(pal, item)
     stitch(pal)
     connect(B, verbose=False)
     clear_walk()
@@ -1293,10 +1460,15 @@ def stitch(pal):
                 if hung:
                     continue
                 yy = y - 1
-                while yy >= -1 and (x, yy, z) not in B:
-                    p(x, yy, z, support if yy > 0 else pal["plinth"])
-                    changed = True
+                # Only bridge a short gap. Long drops become the dark towers seen on Jiangnan.
+                gap = 0
+                while yy >= -1 and (x, yy, z) not in B and gap < 3:
+                    gap += 1
                     yy -= 1
+                if gap and gap < 3 and ((x, yy, z) in B or yy < 0):
+                    for t in I(yy + 1, y - 1):
+                        p(x, t, z, support if t > 0 else pal["plinth"])
+                        changed = True
                 if (x, yy, z) in main or yy < 0:
                     break
         if not changed:
@@ -1441,7 +1613,7 @@ def geometry_check(item, blocks, geom, info_meta):
         if rises and all(r == 1 for r in rises):
             issues.append("roof is a single 45-degree slope")
         if geom["roof"].get("kind") == "juzhe":
-            if rises[0] > rises[-1]:
+            if abs(rises[0]) < abs(rises[-1]):
                 issues.append("jiangnan roof is not concave")
         if geom["roof"].get("kind") == "irimoya":
             if geom["roof"]["rise"] < 6:
@@ -1563,10 +1735,10 @@ def build_sandbox(built):
     blocks = {}
     doors = []
     # terrain
-    for x in I(-125, 125):
-        for z in I(-140, 70):
+    for x in I(-118, 118):
+        for z in I(-128, 62):
             blocks[x, -1, z] = "dirt"
-            blocks[x, 0, z] = "grass_block"
+            blocks[x, 0, z] = "grass_block" if (x * 3 + z) % 11 else "moss_block"
     pave_street(blocks, -91, -85)
     pave_street(blocks, -35, -29)
     pave_street(blocks, 21, 29, mats=["stone_bricks", "cobblestone", "andesite"])
@@ -1584,7 +1756,14 @@ def build_sandbox(built):
         else:
             blocks[ax - 4, 1, front + 3] = "barrel[facing=up]"
             blocks[ax + 4, 1, front + 3] = "spruce_stairs[facing=south,half=bottom]"
-            oak_at(blocks, ax + 10, front - 18, 6, "oak")
+            blocks[ax + 6, 1, front + 3] = "composter[level=3]"
+            oak_at(blocks, ax - 9, front + 4, 6, "oak")
+            oak_at(blocks, ax + 10, front - 16, 6, "oak")
+            # small market stall
+            blocks[ax - 6, 1, front + 4] = "spruce_fence"
+            blocks[ax - 5, 1, front + 4] = "spruce_fence"
+            blocks[ax - 6, 2, front + 4] = "spruce_slab[type=bottom]"
+            blocks[ax - 5, 2, front + 4] = "spruce_slab[type=bottom]"
     # plaza
     for x in I(-12, 12):
         for z in I(32, 58):
@@ -1704,6 +1883,15 @@ def apply_mods(blocks, item):
             out[x, y, z] = mod_ok("brewery:barrel_main",
                                   {"facing": facing if facing in ("east", "north", "south", "west") else "north",
                                    "half": "lower"})
+            if (x, y + 1, z) not in out:
+                out[x, y + 1, z] = mod_ok("brewery:barrel_main",
+                                          {"facing": facing if facing in ("east", "north", "south", "west") else "north",
+                                           "half": "upper"})
+        if name == "brewing_stand":
+            out[x, y, z] = mod_ok("yuushya:goods_shelf_wine", {"facing": "south"})
+        if name == "candle":
+            out[x, y, z] = mod_ok("supplementaries:candle_holder",
+                                  {"candles": "1", "face": "floor", "facing": "north", "lit": "true"})
         if name == "lantern" and props.get("hanging") != "true":
             if style == "jiangnan":
                 out[x, y, z] = mod_ok("ultramarine:red_lantern_streetlight",
@@ -1723,8 +1911,9 @@ def apply_mods(blocks, item):
     if style == "franconian" and level >= 3:
         for (x, y, z), k in list(out.items()):
             if y >= 8 and k.endswith("mushroom_stem") or (isinstance(k, str) and "mushroom_stem" in k):
-                if (x + z) % 4 == 0:
-                    out[x, y, z] = mod_ok("supplementaries:daub_brace", {"flipped": "false"})
+                if (x + z) % 7 == 0:
+                    out[x, y, z] = mod_ok("supplementaries:timber_brace",
+                                          {"flipped": "false", "has_block": "true"})
     # jiangnan extras
     if style == "jiangnan":
         zs = [z for (x, y, z) in out if y == 2]
